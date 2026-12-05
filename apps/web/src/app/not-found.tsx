@@ -11,7 +11,7 @@ const geistSans = Geist({
 
 export default function NotFound() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" forcedTheme="dark" disableTransitionOnChange>
       <div className={`${geistSans.variable} font-sans`}>
         <ErrorLayout
           title="Lost in Digital Space"

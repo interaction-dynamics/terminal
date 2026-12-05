@@ -61,8 +61,8 @@
     // App-level adapter wrappers re-export the whole port so feature code
     // can use any of it without editing the wrapper (ADR 0020).
     "apps/web/src/adapters/email/index.ts": ["exports", "types"],
-    // Client counterpart of the server `formatDatetime` helper; kept so the
-    // boilerplate offers both halves of the API.
-    "apps/web/src/lib/format-datetime/client.tsx": ["exports"],
+    // Client half of the translation adapter (`getTranslations` is the server
+    // half); kept so a client component can translate without editing the adapter.
+    "apps/web/src/adapters/translation/i18n/client.tsx": ["exports"],
   },
 }

@@ -122,6 +122,6 @@ Use a separate key per environment so one can be revoked without touching the ot
 ## 5. Deploy and check
 
 Pushing to the production branch deploys through the Git integration; `vercel deploy --prod` deploys from the checkout.
-Check the build with `vercel inspect <deployment-url> --logs`, then open the deployed site and check the landing, pricing and blog pages render.
+Check the build with `vercel inspect <deployment-url> --logs`, then open the deployed site and check the home page renders, with its pricing and FAQ parts.
 
 `gh pr checks` and `gh run view <run-id> --log-failed` show CI results for the pull request that triggered a preview.

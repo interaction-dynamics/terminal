@@ -36,18 +36,13 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
 
   return (
     <ExperimentationProvider>
-      <html lang={locale} dir={dir(locale)} suppressHydrationWarning>
+      <html lang={locale} dir={dir(locale)} className="dark" suppressHydrationWarning>
         <head>
           <AnalyticsScript />
         </head>
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased `}>
+        <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
           <WebVitals />
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+          <ThemeProvider attribute="class" forcedTheme="dark" disableTransitionOnChange>
             <TranslationProvider defaultNamespace="common">
               <div className="flex min-h-screen flex-col items-stretch">{children}</div>
             </TranslationProvider>

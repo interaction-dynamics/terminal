@@ -5,9 +5,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
   --animate-accordion-down: accordion-down 0.2s ease-in-out;
 
   @keyframes accordion-down {
@@ -32,66 +29,32 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* Dark only, in the style of linear.app (ADR 0056). */
+  --background: oklch(0.14 0.003 265);
+  --foreground: oklch(0.975 0.002 250);
+  --card: oklch(0.175 0.004 265);
+  --card-foreground: oklch(0.975 0.002 250);
+  --popover: oklch(0.19 0.004 265);
+  --popover-foreground: oklch(0.975 0.002 250);
+  --primary: oklch(0.975 0.002 250);
+  --primary-foreground: oklch(0.18 0.004 265);
+  --secondary: oklch(0.22 0.005 265);
+  --secondary-foreground: oklch(0.975 0.002 250);
+  --muted: oklch(0.22 0.005 265);
+  --muted-foreground: oklch(0.7 0.012 260);
+  --accent: oklch(0.22 0.005 265);
+  --accent-foreground: oklch(0.975 0.002 250);
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.1);
+  --ring: oklch(0.83 0.12 175 / 0.6);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+  --radius: 0.625rem;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -100,9 +63,30 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
+
+  /* The one brand colour: a cool mint, the zephyr. */
+  --brand: oklch(0.83 0.12 175);
+
+  /* Zeph's default `midnight` theme (apps/macos/specs/02-look.md), for the app pictures.
+     The dim grey is lighter than the app's so small text keeps a 4.5:1 contrast,
+     with margin, even on the selected tab's background. */
+  --term-bg: #0e0e0e;
+  --term-sidebar: #141414;
+  --term-tab: #1e1e1e;
+  --term-tab-border: #2c2c2c;
+  --term-separator: #222222;
+  --term-text: #d4d4d4;
+  --term-dim: #949494;
+  --term-green: #4eba65;
+  --term-red: #e5534b;
+  --term-yellow: #d9b44a;
+  --term-blue: #6fa8dc;
 }
 
 @theme inline {
+  /* Inline: the Geist variables are set on <body>, not on :root. */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -139,35 +123,18 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --animate-gradient: gradient 8s linear infinite;
-  @keyframes gradient {
-    to {
-      background-position: var(--bg-size, 300%) 0;
-    }
-  }
-  --animate-aurora: aurora 8s ease-in-out infinite alternate;
-  @keyframes aurora {
-    0% {
-      background-position: 0% 50%;
-      transform: rotate(-5deg) scale(0.9);
-    }
-    25% {
-      background-position: 50% 100%;
-      transform: rotate(5deg) scale(1.1);
-    }
-    50% {
-      background-position: 100% 50%;
-      transform: rotate(-3deg) scale(0.95);
-    }
-    75% {
-      background-position: 50% 0%;
-      transform: rotate(3deg) scale(1.05);
-    }
-    100% {
-      background-position: 0% 50%;
-      transform: rotate(-5deg) scale(0.9);
-    }
-  }
+  --color-brand: var(--brand);
+  --color-term-bg: var(--term-bg);
+  --color-term-sidebar: var(--term-sidebar);
+  --color-term-tab: var(--term-tab);
+  --color-term-tab-border: var(--term-tab-border);
+  --color-term-separator: var(--term-separator);
+  --color-term-text: var(--term-text);
+  --color-term-dim: var(--term-dim);
+  --color-term-green: var(--term-green);
+  --color-term-red: var(--term-red);
+  --color-term-yellow: var(--term-yellow);
+  --color-term-blue: var(--term-blue);
 }
 
 @layer base {
@@ -176,5 +143,397 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Headings in the style of linear.app: a soft white-to-grey fill. */
+.text-gradient {
+  background-image: linear-gradient(180deg, var(--foreground) 30%, oklch(0.975 0.002 250 / 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion. Every timing of the landing page lives here (ADR 0056).
+   - `.enter`: plays once on load, staggered with `--delay`.
+   - `.loop-*`: small loops in the app pictures; they run only while their
+     picture is on screen (`[data-in-view='true']`, set by <InView>).
+   Under reduced motion nothing moves and every element rests in its final state.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --enter-duration: 900ms;
+  --loop-duration: 7s;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes enter-window {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.enter {
+  animation: enter var(--enter-duration) var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.enter-window {
+  animation: enter-window 1400ms var(--ease-out) both;
+  animation-delay: var(--delay, 400ms);
+}
+
+[class*='loop-'] {
+  animation-duration: var(--loop-duration);
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+}
+
+[data-in-view='true'] [class*='loop-'] {
+  animation-play-state: running;
+}
+
+/* Caret */
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.loop-caret {
+  animation-name: blink;
+  animation-duration: 1.1s;
+  animation-timing-function: step-end;
+}
+
+/* Typing: the text starts typed, clears, then types again one character at a time.
+   Set `--chars` to the text length. */
+@keyframes type {
+  0%,
+  10% {
+    width: calc(var(--chars) * 1ch);
+  }
+  12% {
+    width: 0;
+  }
+  40%,
+  100% {
+    width: calc(var(--chars) * 1ch);
+  }
+}
+.loop-type {
+  display: inline-block;
+  /* `clip`, not `hidden`: a box that is not a scroll container keeps its text baseline,
+     so the typed text lines up with the suggestion after it. */
+  overflow: clip;
+  white-space: pre;
+  width: calc(var(--chars) * 1ch);
+  animation-name: type;
+  animation-timing-function: steps(var(--chars), end);
+}
+
+/* The grey suggestion after the typed text: hidden while typing, shown, then accepted. */
+@keyframes ghost {
+  0%,
+  10% {
+    opacity: 1;
+    color: var(--term-text);
+  }
+  11%,
+  44% {
+    opacity: 0;
+    color: var(--term-dim);
+  }
+  46%,
+  66% {
+    opacity: 1;
+    color: var(--term-dim);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    color: var(--term-text);
+  }
+}
+.loop-ghost {
+  animation-name: ghost;
+  animation-timing-function: ease-out;
+}
+
+/* The key hint next to the suggestion, shown while the suggestion waits. */
+@keyframes hint {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  48%,
+  64% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+.loop-hint {
+  opacity: 0;
+  animation-name: hint;
+}
+
+/* Hotkey window: shown, slides up and away, then drops back on the shortcut. */
+@keyframes hotkey-panel {
+  0%,
+  40% {
+    transform: none;
+  }
+  48%,
+  72% {
+    transform: translateY(-104%);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+.loop-hotkey-panel {
+  animation-name: hotkey-panel;
+  animation-timing-function: var(--ease-out);
+}
+
+@keyframes keycap {
+  0%,
+  40%,
+  44%,
+  72%,
+  76%,
+  100% {
+    transform: none;
+    background-color: var(--term-tab);
+  }
+  42%,
+  74% {
+    transform: translateY(2px) scale(0.94);
+    background-color: var(--term-tab-border);
+  }
+}
+.loop-keycap {
+  animation-name: keycap;
+}
+
+/* Smart input: the pointer moves in, drags across a word and selects it.
+   Set `--from` and `--to` (in ch) on the line. */
+@keyframes pointer {
+  0%,
+  8% {
+    transform: translate(calc(var(--to) * 1ch), 0.2em);
+    opacity: 1;
+  }
+  12% {
+    transform: translate(calc(var(--to) * 1ch + 6ch), 2.2em);
+    opacity: 0;
+  }
+  22% {
+    transform: translate(calc(var(--from) * 1ch + 4ch), 2em);
+    opacity: 1;
+  }
+  32% {
+    transform: translate(calc(var(--from) * 1ch), 0.2em);
+  }
+  56%,
+  100% {
+    transform: translate(calc(var(--to) * 1ch), 0.2em);
+  }
+}
+.loop-pointer {
+  transform: translate(calc(var(--to) * 1ch), 0.2em);
+  animation-name: pointer;
+  animation-timing-function: var(--ease-out);
+}
+
+@keyframes selection {
+  0%,
+  8% {
+    width: calc((var(--to) - var(--from)) * 1ch);
+  }
+  10%,
+  32% {
+    width: 0;
+  }
+  56%,
+  100% {
+    width: calc((var(--to) - var(--from)) * 1ch);
+  }
+}
+.loop-selection {
+  width: calc((var(--to) - var(--from)) * 1ch);
+  animation-name: selection;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Completion menu: the highlight walks down the list and back. */
+@keyframes menu-pick {
+  0%,
+  20% {
+    transform: none;
+  }
+  25%,
+  45% {
+    transform: translateY(100%);
+  }
+  50%,
+  70% {
+    transform: translateY(200%);
+  }
+  75%,
+  95% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: none;
+  }
+}
+.loop-menu-pick {
+  animation-name: menu-pick;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Tab sidebar: the selected tab moves to the tab picked with ⌘1–⌘3. */
+@keyframes tab-pick {
+  0%,
+  28% {
+    transform: none;
+  }
+  33%,
+  61% {
+    transform: translateY(100%);
+  }
+  66%,
+  95% {
+    transform: translateY(200%);
+  }
+  100% {
+    transform: none;
+  }
+}
+.loop-tab-pick {
+  animation-name: tab-pick;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The dot of a background tab whose command finished. */
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.loop-ping {
+  animation-name: ping;
+  animation-duration: 2.4s;
+  animation-timing-function: ease-out;
+}
+
+/* Hover light that follows the pointer on cards (<Spotlight>). */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    480px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    oklch(1 0 0 / 0.06),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-window,
+  [class*='loop-'] {
+    animation: none !important;
+  }
+  .loop-hint {
+    opacity: 1;
+  }
+}
+
+/* Philosophy: each left-out name is struck through, one after the other, when the list is on screen. */
+.strike {
+  transform: scaleX(0);
+  transition: transform 600ms var(--ease-out);
+}
+[data-in-view='true'] .strike {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike {
+    transform: scaleX(1);
+    transition: none;
+  }
+}
+
+/* Statement: the words light up one after the other when the heading comes on screen. */
+.word {
+  /* Grey, not transparent: large text keeps a 3:1 contrast before it lights up. */
+  color: oklch(0.56 0.01 260);
+  transition: color 500ms var(--ease-out);
+  transition-delay: calc(var(--word) * 90ms);
+}
+[data-in-view='true'] .word {
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    color: var(--foreground);
+    transition: none;
   }
 }

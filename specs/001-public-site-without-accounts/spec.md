@@ -13,12 +13,13 @@
 ### Session 2026-12-05
 
 - Prompt: "Remove the database and everything that depends on it" → Created this spec: User Stories 1–2, FR-001 to FR-005, SC-001 to SC-002.
+- Prompt: "remove the blog section, legal and move the faq on the main page" → Removed the blog, FAQ, pricing and legal pages from User Story 1 and moved FR-005 to the landing page (see 002-one-page-website).
 
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Read the whole site without an account (Priority: P1)
 
-A visitor reads every page of the website (landing, pricing, blog, FAQ, legal, tutorial) and downloads Zeph without signing up or signing in.
+A visitor reads every page of the website (landing and tutorial) and downloads Zeph without signing up or signing in.
 Zeph is free and has no accounts, so the website asks for none.
 
 **Why this priority**: The website exists to present Zeph and lead to the download; every page must be reachable by anyone.
@@ -27,8 +28,8 @@ Zeph is free and has no accounts, so the website asks for none.
 
 **Acceptance Scenarios**:
 
-1. **Given** a visitor with no session, **When** they open the landing, pricing, blog, FAQ, legal or tutorial page, **Then** the page renders its content.
-2. **Given** a visitor on the pricing page, **When** they choose to get Zeph, **Then** they are sent to the latest release download, not to a checkout.
+1. **Given** a visitor with no session, **When** they open the landing or tutorial page, **Then** the page renders its content.
+2. **Given** a visitor on the price part of the landing page, **When** they choose to get Zeph, **Then** they are sent to the latest release download, not to a checkout.
 
 ---
 
@@ -59,7 +60,7 @@ The website offers no sign-in, sign-up, dashboard, admin panel, checkout or test
 - **FR-002**: The website MUST NOT offer sign-in, sign-up or sign-out.
 - **FR-003**: The website MUST NOT offer a dashboard, admin panel, checkout, or email and notification test pages.
 - **FR-004**: The website MUST NOT store data about its visitors.
-- **FR-005**: The pricing page MUST lead to the download, with no payment step.
+- **FR-005**: The price part of the landing page MUST lead to the download, with no payment step.
 
 ## Success Criteria _(mandatory)_
 
