@@ -16,9 +16,9 @@ When a new domain model is created:
    `infrastructure/adapters/src/database/drizzle/schema.ts`.
 3. Generate the migration with `cd infrastructure/adapters && bun run db:generate`,
    inspect the SQL diff, and test it on a development database or Neon
-   branch before committing. Never migrate production by hand: the
-   `Migrate Production Database` workflow does it when the pull request
-   is merged into `master` (ADR 0040).
+   branch before committing. Zeph has no production database, so nothing
+   migrates production (ADR 0052); add a database and restore the
+   migration workflow first (ADR 0040).
 
 When changing an existing entity:
 

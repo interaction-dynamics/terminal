@@ -44,27 +44,8 @@ cd infrastructure/adapters && DATABASE_URL="$DATABASE_URL" bun run db:migrate
 Use one Neon branch per Vercel environment (for example `main` for Production and a `preview` branch for Preview) so previews never write to production data.
 
 Run `db:migrate` by hand only to set up a database or to test a migration on a development branch.
-After the first deployment, production is migrated by the `Migrate Production Database` workflow (`.github/workflows/migrate-production.yml`) whenever a pull request that changes `infrastructure/adapters/src/database/drizzle/` is merged into `master` ([ADR 0040](../decisions/0040-migrate-the-production-database-on-merge.md)).
-The production connection string lives only in the `production-database` GitHub environment, which only `master` can enter, so no pull request can reach it, even one that edits the workflows ([ADR 0049](../decisions/0049-lock-the-production-migration-environment-to-master.md)).
-Create the environment and restrict it to `master` once:
-
-```bash
-REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-gh api -X PUT "repos/$REPO/environments/production-database" -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
-gh api -X POST "repos/$REPO/environments/production-database/deployment-branch-policies" -f name=master -f type=branch
-```
-
-Then add the secret to that environment (the command prompts for the value):
-
-```bash
-gh secret set DATABASE_URL --env production-database
-```
-
-Never store the production `DATABASE_URL` as a repository or organization secret, and never reference `production-database` from a workflow that runs on pull requests.
-If a pull request job needs a database, give it its own environment (for example `preview-database`) with the URL of a Neon preview branch.
-Protect `master` with a ruleset that requires a pull request: the policy trusts every push to `master`.
-
-Until the secret is set, the workflow fails on every merge that touches a migration.
+Zeph has no production database, so the `Migrate Production Database` workflow was removed ([ADR 0052](../decisions/0052-remove-the-production-migration-workflow.md)).
+If the website ever needs one, restore `.github/workflows/migrate-production.yml` from git history and set it up as [ADR 0040](../decisions/0040-migrate-the-production-database-on-merge.md) and [ADR 0049](../decisions/0049-lock-the-production-migration-environment-to-master.md) describe.
 
 ## 2. Create and link the Vercel project
 

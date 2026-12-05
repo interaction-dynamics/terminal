@@ -36,8 +36,8 @@ the two in sync; the entity is the source of truth.
 5. **Apply locally** with `bun run db:migrate` (same folder) and verify with
    `bun run db:studio` if a visual check helps.
    Point `DATABASE_URL` at a development database or Neon branch, never
-   production: the `Migrate Production Database` workflow migrates
-   production when the pull request is merged into `master` (ADR 0040).
+   production. Zeph has no production database and no migration workflow
+   (ADR 0052); restore the workflow from ADR 0040 before adding one.
    Keep the migration compatible with the code still live during the
    deploy (expand now, contract in a later pull request).
 
