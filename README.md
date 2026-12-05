@@ -37,7 +37,7 @@ cd apps/macos
 xcodebuild -downloadComponent MetalToolchain   # once
 mise install
 bun scripts/build-libghostty.ts                # clones and builds Ghostty v1.4.0 (a few minutes)
-bun scripts/bundle.ts --open                   # builds build/Terminal.app and opens it
+bun scripts/bundle.ts --open                   # builds build/Zeph.app and opens it
 ```
 
 `swift test` runs the logic tests (config, history ranking, completion).

@@ -1,6 +1,6 @@
 import AppKit
 
-/// The one config file: `~/.config/terminal/config`, `key = value` lines like Ghostty.
+/// The one config file: `~/.config/zeph/config`, `key = value` lines like Ghostty.
 /// Keys this app owns are read here; every other line is passed to libghostty,
 /// so Ghostty options (fonts, colours, themes…) work as-is.
 struct AppConfig {
@@ -106,7 +106,7 @@ struct AppConfig {
     static var fileURL: URL {
         let base = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"].map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config")
-        return base.appendingPathComponent("terminal/config")
+        return base.appendingPathComponent("zeph/config")
     }
 
     /// The config handed to libghostty for the current appearance.
@@ -235,7 +235,7 @@ struct AppConfig {
         guard !FileManager.default.fileExists(atPath: url.path) else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let starter = """
-        # Terminal config. Reloaded when saved.
+        # Zeph config. Reloaded when saved.
         # App options:
         # theme = midnight            # midnight, graphite, frost, paper, auto, or any Ghostty theme
         # tabs-position = left         # left, right or top

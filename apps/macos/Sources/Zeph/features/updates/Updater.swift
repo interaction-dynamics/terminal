@@ -6,13 +6,13 @@ enum UpdateTuning {
     static let repository = "interaction-dynamics/terminal"
     /// At launch (if the last check is older than this) and then on this interval.
     static let checkInterval: TimeInterval = 24 * 60 * 60
-    static let appName = "Terminal"
+    static let appName = "Zeph"
     static let notesLimit = 600
 
-    /// GitHub's latest-release endpoint. `TERMINAL_UPDATE_URL` points it at a local
+    /// GitHub's latest-release endpoint. `ZEPH_UPDATE_URL` points it at a local
     /// server to test the whole update flow without publishing anything.
     static var latestReleaseURL: URL {
-        if let override = ProcessInfo.processInfo.environment["TERMINAL_UPDATE_URL"], let url = URL(string: override) { return url }
+        if let override = ProcessInfo.processInfo.environment["ZEPH_UPDATE_URL"], let url = URL(string: override) { return url }
         return URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
     }
 }
@@ -27,7 +27,7 @@ struct Release: Equatable {
     var pageURL: URL? = nil
 
     /// Reads GitHub's "latest release" JSON. Nil when the release has no
-    /// `Terminal-<version>.zip` and `.zip.sig` pair (nothing to install).
+    /// `Zeph-<version>.zip` and `.zip.sig` pair (nothing to install).
     static func parse(_ data: Data) throws -> Release? {
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = json["tag_name"] as? String else { return nil }
@@ -77,7 +77,7 @@ enum UpdateError: LocalizedError {
 
 extension Notification.Name {
     /// `Updater.shared.state` changed: windows show, update or hide the banner.
-    static let terminalUpdateState = Notification.Name("TerminalUpdateState")
+    static let zephUpdateState = Notification.Name("ZephUpdateState")
 }
 
 /// Checks GitHub Releases, offers the update in a banner at the top of the
@@ -95,7 +95,7 @@ final class Updater: NSObject {
     }
 
     private(set) var state: State = .none {
-        didSet { if state != oldValue { NotificationCenter.default.post(name: .terminalUpdateState, object: self) } }
+        didSet { if state != oldValue { NotificationCenter.default.post(name: .zephUpdateState, object: self) } }
     }
 
     private var timer: Timer?
@@ -109,7 +109,7 @@ final class Updater: NSObject {
     }
 
     var isEnabled: Bool {
-        Bundle.main.infoDictionary?["TerminalReleaseBuild"] as? Bool == true && publicKey != nil
+        Bundle.main.infoDictionary?["ZephReleaseBuild"] as? Bool == true && publicKey != nil
     }
 
     private lazy var publicKey: Curve25519.Signing.PublicKey? = {
@@ -267,7 +267,7 @@ final class Updater: NSObject {
     static func prepare(zip: URL, signature: String, key: Curve25519.Signing.PublicKey, version: String) throws -> URL {
         let data = try Data(contentsOf: zip, options: .mappedIfSafe)
         guard verify(data, signatureBase64: signature, key: key) else { throw UpdateError.badSignature }
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("terminal-update-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("zeph-update-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let ditto = Process()
         ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")

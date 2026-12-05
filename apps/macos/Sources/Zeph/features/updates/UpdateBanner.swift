@@ -38,7 +38,7 @@ final class UpdateBanner: NSView {
         close.action = #selector(Updater.dismissAvailable(_:))
         close.toolTip = "Hide until the next check"
         for v in [icon, message, notes, install, skip, close] as [NSView] { addSubview(v) }
-        NotificationCenter.default.addObserver(self, selector: #selector(stateChanged), name: .terminalUpdateState, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(stateChanged), name: .zephUpdateState, object: nil)
         update()
     }
 

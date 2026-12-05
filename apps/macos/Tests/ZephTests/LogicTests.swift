@@ -1,7 +1,7 @@
 import CryptoKit
 import AppKit
 import XCTest
-@testable import Terminal
+@testable import Zeph
 
 final class ConfigTests: XCTestCase {
     func testAppKeysAndPassthrough() {
@@ -52,7 +52,7 @@ final class ConfigTests: XCTestCase {
 
     func testUpdateKeepsOtherLines() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: dir.appendingPathComponent("terminal"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("zeph"), withIntermediateDirectories: true)
         setenv("XDG_CONFIG_HOME", dir.path, 1)
         defer { unsetenv("XDG_CONFIG_HOME"); try? FileManager.default.removeItem(at: dir) }
         try "# mine\ntheme = Nord\nfont-family = Iosevka\ntheme = frost\n".write(to: AppConfig.fileURL, atomically: true, encoding: .utf8)
@@ -248,8 +248,8 @@ final class UpdateTests: XCTestCase {
     func testParseRelease() throws {
         let json = """
         {"tag_name": "v0.3.0", "body": "Notes", "draft": false, "prerelease": false, "assets": [
-          {"name": "Terminal-0.3.0.zip", "browser_download_url": "https://example.com/a.zip"},
-          {"name": "Terminal-0.3.0.zip.sig", "browser_download_url": "https://example.com/a.zip.sig"}
+          {"name": "Zeph-0.3.0.zip", "browser_download_url": "https://example.com/a.zip"},
+          {"name": "Zeph-0.3.0.zip.sig", "browser_download_url": "https://example.com/a.zip.sig"}
         ]}
         """
         let r = try XCTUnwrap(Release.parse(Data(json.utf8)))
@@ -257,7 +257,7 @@ final class UpdateTests: XCTestCase {
         XCTAssertEqual(r.zipURL.absoluteString, "https://example.com/a.zip")
         XCTAssertEqual(r.signatureURL.absoluteString, "https://example.com/a.zip.sig")
         // No signature asset: nothing to install.
-        XCTAssertNil(try Release.parse(Data(#"{"tag_name": "v0.3.0", "assets": [{"name": "Terminal-0.3.0.zip", "browser_download_url": "https://x/y"}]}"#.utf8)))
+        XCTAssertNil(try Release.parse(Data(#"{"tag_name": "v0.3.0", "assets": [{"name": "Zeph-0.3.0.zip", "browser_download_url": "https://x/y"}]}"#.utf8)))
     }
 
     func testSignature() {

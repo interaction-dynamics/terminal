@@ -1,7 +1,7 @@
 # Every push to master that changes the macOS app (apps/macos) publishes it as a GitHub release
 # (ADR 0055, apps/macos/specs/10-updates.md):
 #
-#   v<major>.<minor>.<run number>, with Terminal-<version>.zip and its Ed25519 signature (.zip.sig)
+#   v<major>.<minor>.<run number>, with Zeph-<version>.zip and its Ed25519 signature (.zip.sig)
 #
 # major.minor comes from DEV_VERSION in apps/macos/scripts/bundle.ts; each run takes the next patch.
 # The release is marked latest, so the website's download link and the in-app updater pick it up.
@@ -90,7 +90,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          archive="dist/Terminal-$VERSION.zip"
+          archive="dist/Zeph-$VERSION.zip"
           checksum=$(shasum -a 256 "$archive" | cut -d' ' -f1)
           sed -e "s/{version}/$VERSION/g" -e "s/{sha256}/$checksum/g" release-notes.md > "$RUNNER_TEMP/notes.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -99,7 +99,7 @@ jobs:
           else
             gh release create "$TAG" dist/* \
               --target "$GITHUB_SHA" \
-              --title "Terminal $VERSION" \
+              --title "Zeph $VERSION" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               --generate-notes \
               --latest

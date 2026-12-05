@@ -54,14 +54,14 @@ final class Session: TerminalSurfaceDelegate {
     init(workingDirectory: String?, smartInput: Bool) {
         let cwd = workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
         self.cwd = cwd
-        var env: [String: String] = ["TERMINAL_SESSION_ID": id, "TERM_PROGRAM": "Terminal-libghostty"]
+        var env: [String: String] = ["ZEPH_SESSION_ID": id, "TERM_PROGRAM": "Zeph"]
         let shell = Shells.resolved(ConfigStore.shared.config.shell)
         if let integration = Bundle.main.resourceURL?.appendingPathComponent("shell-integration/zsh"),
            FileManager.default.fileExists(atPath: integration.appendingPathComponent(".zshenv").path),
            Shells.hasIntegration(shell) {
-            if let existing = ProcessInfo.processInfo.environment["ZDOTDIR"] { env["TERMINAL_ZSH_ZDOTDIR"] = existing }
+            if let existing = ProcessInfo.processInfo.environment["ZDOTDIR"] { env["ZEPH_ZSH_ZDOTDIR"] = existing }
             env["ZDOTDIR"] = integration.path
-            env["TERMINAL_SMART_INPUT"] = smartInput ? "1" : "0"
+            env["ZEPH_SMART_INPUT"] = smartInput ? "1" : "0"
             if smartInput { state = .starting }
         }
         Debug.log("[\(id)] new session env: \(env)")

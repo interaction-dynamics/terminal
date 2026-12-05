@@ -93,7 +93,7 @@ final class TerminalEngine {
 
     private func makeConfig(_ text: String) -> ghostty_config_t? {
         guard let cfg = ghostty_config_new() else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("terminal-ghostty-\(getpid()).conf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("zeph-ghostty-\(getpid()).conf")
         try? text.write(to: url, atomically: true, encoding: .utf8)
         ghostty_config_load_file(cfg, url.path)
         try? FileManager.default.removeItem(at: url)

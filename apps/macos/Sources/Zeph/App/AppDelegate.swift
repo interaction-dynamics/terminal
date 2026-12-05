@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NotificationCenter.default.post(name: .terminalThemeChanged, object: nil)
         }
         // A shortcut recorder is listening: let it have the current hotkey too.
-        NotificationCenter.default.addObserver(forName: .terminalRecordingShortcut, object: nil, queue: .main) { [weak self] note in
+        NotificationCenter.default.addObserver(forName: .zephRecordingShortcut, object: nil, queue: .main) { [weak self] note in
             self?.recordingShortcut = note.object as? Bool ?? false
             self?.registerHotKey()
         }

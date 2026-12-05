@@ -51,7 +51,7 @@ not inside it.
 - Pinned to **Ghostty v1.4.0**, built with Zig 0.17.1 (pinned in `mise.toml`)
   as `GhosttyKit.xcframework` by `scripts/build-libghostty.ts`. Needs Xcode's
   Metal Toolchain. The app is a Swift package (`Package.swift`) linking that
-  xcframework; `scripts/bundle.ts` assembles and signs `Terminal.app`.
+  xcframework; `scripts/bundle.ts` assembles and signs `Zeph.app`.
 - **Conditional config breaks per-surface options.** When the config uses a
   `light:…,dark:…` theme, libghostty rebuilds each new surface's config from
   the file and drops the env vars and command the app passes. The app
@@ -95,7 +95,7 @@ terminal/                     # the monorepo: the app and its website
 │   │   ├── CLAUDE.md         # rules for agents working on the app
 │   │   ├── Package.swift     # Swift package: the app and its tests
 │   │   ├── specs/            # this folder
-│   │   ├── Sources/Terminal/
+│   │   ├── Sources/Zeph/
 │   │   │   ├── App/          # launch, menus (application glue)
 │   │   │   ├── Engine/       # TerminalSurface + libghostty wrapper (shared)
 │   │   │   ├── Config/       # config file, themes (shared)
@@ -115,6 +115,6 @@ terminal/                     # the monorepo: the app and its website
 
 ## Settings
 
-- One JSON file, `~/.config/terminal/settings.json`, edited by hand or
+- One JSON file, `~/.config/zeph/settings.json`, edited by hand or
   through the Settings tab, kept in sync in real time.
   See [settings](09-settings.md).

@@ -3,14 +3,14 @@ status: implemented
 date: 2026-11-27
 ---
 
-# Feature breakdown of `Sources/Terminal`
+# Feature breakdown of `Sources/Zeph`
 
 ## Context
 
-The app is one Swift package target (`Terminal`). Since the last refactor the
+The app is one Swift package target (`Zeph`). Since the last refactor the
 code is grouped in folders by capability (`Tabs/`, `Input/`, `Completion/`,
 `HotkeyWindow/`…), but none of them is a features-cli feature: no `features`
-folder, no feature README. `features --json Sources/Terminal` returns `[]`.
+folder, no feature README. `features --json Sources/Zeph` returns `[]`.
 
 Swift has no per-file imports inside a module, so features-cli can't compute
 dependencies between features. "Depends on" below is read from the code. The
@@ -20,8 +20,8 @@ order is a choice, not a strict dependency order.
 
 ## Layout
 
-Features go in `Sources/Terminal/features/<name>/`. SwiftPM compiles every
-`.swift` file under `Sources/Terminal`, so moving files changes nothing for the
+Features go in `Sources/Zeph/features/<name>/`. SwiftPM compiles every
+`.swift` file under `Sources/Zeph`, so moving files changes nothing for the
 build.
 
 The specs in `specs/` stay the source of truth (CLAUDE.md). Each feature
@@ -111,7 +111,7 @@ Stays outside `features/`:
 
 ## CI
 
-New workflow `.github/workflows/features.yml` on pull requests: `npx features-cli@latest check Sources/Terminal`.
+New workflow `.github/workflows/features.yml` on pull requests: `npx features-cli@latest check Sources/Zeph`.
 
 ## Answers (2026-11-27)
 

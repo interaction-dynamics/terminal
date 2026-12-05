@@ -2,7 +2,7 @@ import AppKit
 
 /// Shows the hotkey ("⇧⌘\"); click it, then press the new shortcut.
 /// Esc cancels. While it listens, the app's own hotkey is off so it can be
-/// pressed (see `.terminalRecordingShortcut`).
+/// pressed (see `.zephRecordingShortcut`).
 final class ShortcutRecorder: NSView {
     var spec = "" { didSet { needsDisplay = true } }
     var onChange: ((String) -> Void)?
@@ -43,13 +43,13 @@ final class ShortcutRecorder: NSView {
         window?.makeFirstResponder(self)
         recording = true
         rejected = false
-        NotificationCenter.default.post(name: .terminalRecordingShortcut, object: true)
+        NotificationCenter.default.post(name: .zephRecordingShortcut, object: true)
     }
 
     private func stop() {
         guard recording else { return }
         recording = false
-        NotificationCenter.default.post(name: .terminalRecordingShortcut, object: false)
+        NotificationCenter.default.post(name: .zephRecordingShortcut, object: false)
     }
 
     override func resignFirstResponder() -> Bool {

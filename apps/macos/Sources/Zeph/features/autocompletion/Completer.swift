@@ -46,7 +46,7 @@ struct WordContext {
 /// Tab completion: paths, commands from $PATH, a few native argument generators, then history.
 final class Completer {
     static let shared = Completer()
-    private let queue = DispatchQueue(label: "terminal.completion", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "zeph.completion", qos: .userInitiated)
     private var pathCommands: [String]?
     private var loadingPath = false
 
