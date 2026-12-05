@@ -96,12 +96,6 @@ anything not listed here.
 
 **Copy and emails**
 
-- `infrastructure/adapters/src/authentication/better-auth/emails/otp-email.tsx`
-  — OTP email subjects (adapters cannot import the app config, so the
-  name is written in).
-- `apps/web/src/app/(main)/(protected)/email/_components/welcome-email.tsx` — the body still
-  says "Start shipping your next project today", a Ship it pun. Rewrite
-  it for the new product.
 - `apps/web/src/features/pricing/components/pricing.tsx` — the
   `mailto:ship-it@…` link.
 - The landing page copy (`(landing)/_components/hero.tsx`, the pricing feature, FAQ)

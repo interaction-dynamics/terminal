@@ -1,7 +1,7 @@
 # Hexagonal Architecture
 
 Apply this rule when adding any code that talks to an external system
-(database, third-party API, vendor SDK, message queue, …) or when
+(third-party API, vendor SDK, message queue, database, …) or when
 refactoring code that currently does.
 
 ## Rule
@@ -25,9 +25,7 @@ Capability folders in `infrastructure/adapters/src`
 (imported as `@ship-it/adapters/<capability>`):
 
 - `analytics`
-- `authentication`
 - `content-management`
-- `database`
 - `dev-tools`
 - `email`
 - `experimentation`
@@ -85,7 +83,7 @@ vendor can be swapped transparently:
   something only a vendor provides, add it to the capability port.
 - An adapter reaching into another capability's vendor subfolder instead
   of that capability's entry point.
-- `domain/entities` importing the app, the adapters or drizzle.
+- `domain/entities` importing the app or the adapters.
 - A vendor SDK imported outside its vendor subfolder. The SDK → folder
   map lives in `VENDOR_SDKS` in the config: add a line there when you add
   a vendor.

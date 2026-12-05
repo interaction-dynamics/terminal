@@ -17,7 +17,6 @@
     "build": "turbo build",
     "check-types": "turbo check-types",
     "check-adr-numbers": "bun .config/scripts/check-adr-numbers.ts",
-    "check-auth-schema": "bun run --cwd infrastructure/adapters check-auth-schema",
     "check-features": "features check apps/web/src",
     "check-spec-numbers": "bun .config/scripts/check-spec-numbers.ts",
     "lint": "oxlint --type-aware",

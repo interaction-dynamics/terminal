@@ -42,8 +42,7 @@ Folders starting with `_` are private in the App Router, so `_components/`,
 **2. A `features/` folder, when the feature is not tied to one route.**
 Use `apps/web/src/features/<feature>/` when the feature is rendered by several
 routes, inside a page that composes several features, or by a layout or an
-adapter (a pricing table shown on the landing page and on `/pricing`, the
-login form used by the authentication adapter).
+adapter (a pricing table shown on the landing page and on `/pricing`).
 
 ```
 apps/web/src/features/<feature>/
