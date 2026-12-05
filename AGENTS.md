@@ -1,6 +1,9 @@
 # Zeph
 
-A fast, light terminal for macOS. This repository holds its website: a Bun workspaces + Turborepo monorepo built on the Ship it boilerplate.
+A fast, light terminal for macOS. This repository holds the app and its website.
+
+- `App/`, `Package.swift`, `scripts/` and the numbered files in `specs/` — the macOS app (Swift, AppKit, libghostty). Its rules are in `CLAUDE.md` under "The macOS app"; read `specs/README.md` first. The rules below apply to the website only.
+- Everything else — the website: a Bun workspaces + Turborepo monorepo built on the Ship it boilerplate.
 
 - `apps/web` — Next.js App Router application (has its own `AGENTS.md`).
 - `infrastructure/adapters` — vendor adapters behind ports, imported as `@ship-it/adapters/<capability>`.

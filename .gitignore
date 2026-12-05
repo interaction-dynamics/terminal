@@ -1,52 +1,53 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# macOS
+.DS_Store
 
-# dependencies
-**/node_modules
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# Zig (libghostty build)
+.zig-cache/
+zig-out/
+
+# Bun tooling
+node_modules/
+
+# Local env
+.env
+.env*.local
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# libghostty build (bun scripts/build-libghostty.ts)
+Vendor/ghostty/src/
+Vendor/ghostty/GhosttyKit.xcframework/
+Vendor/ghostty/share/
+Vendor/ghostty/build.log
+
+# Release output (bun scripts/release-package.ts)
+dist/
+
+# Website (apps/web, Bun workspaces + Turborepo)
 /.pnp
 .pnp.js
-
-# testing
 /coverage
-
-# next.js
-/.next/
+.next/
 /out/
-
-# production
-/build
-
-# misc
-.DS_Store
 *.pem
-
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# local env files
-.env*.local
-
-# vercel
 .vercel/*
 !.vercel/project.json
-
-# typescript
 *.tsbuildinfo
 next-env.d.ts
-
 test-results/
-
-.env
-# clerk configuration (can include secrets)
 /.clerk/
-
 *.code-workspace
-
 .turbo
-
-# playwright mcp (snapshots, console logs, screenshots)
 .playwright-mcp/
-
-# tasteskill state: deal history, gate state, Chrome profiles (ADR 0050)
 .taste-skill/

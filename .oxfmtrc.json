@@ -6,6 +6,9 @@
     "**/node_modules/**",
     "**/skills/design-taste-frontend/**",
     "Vendor/**",
-    ".build/**"
+    ".build/**",
+    "App/**",
+    "scripts/**",
+    "specs/*.md"
   ]
 }

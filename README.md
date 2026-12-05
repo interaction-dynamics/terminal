@@ -2,11 +2,39 @@
 
 **What Warp should have been.**
 
-A fast, light terminal for macOS, built on Ghostty's engine. This repository holds the Zeph website.
+A fast, light terminal for macOS, built on Ghostty's engine.
+This repository holds the app (`App/`, Swift + libghostty) and its website (`apps/web`).
+
+## The app
+
+Start with the [specs](specs/README.md).
+
+### Build
+
+Needs macOS 14+, Xcode with the Metal Toolchain, and [mise](https://mise.jdx.dev)
+(for the pinned Zig and Bun).
+
+```bash
+xcodebuild -downloadComponent MetalToolchain   # once
+mise install
+bun scripts/build-libghostty.ts                # clones and builds Ghostty v1.4.0 (a few minutes)
+bun scripts/bundle.ts --open                   # builds build/Terminal.app and opens it
+```
+
+`swift test` runs the logic tests (config, history ranking, completion).
+Launch with `TERMINAL_DEBUG=1` to print shell events to stderr.
+
+### Release
+
+`git tag v0.2.0 && git push origin v0.2.0` builds and publishes a GitHub
+release; the app offers it to installed copies. One-time setup and details:
+[specs/10-updates.md](specs/10-updates.md).
+
+## The website
 
 Built on [Ship it](https://github.com/interaction-dynamics/ship-it), a boilerplate with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/).
 
-## Pull Boilerplate Updates
+### Pull Boilerplate Updates
 
 ```bash
 git remote add boilerplate git@github.com:interaction-dynamics/ship-it.git
@@ -15,7 +43,7 @@ git pull boilerplate master --rebase
 
 > You can also follow the steps in the [GETTING_STARTED.md](./GETTING_STARTED.md) for more customization.
 
-## Getting Started
+### Getting Started
 
 If you use [mise](https://mise.jdx.dev/), install the Bun and Node versions pinned in `mise.toml`:
 
@@ -32,7 +60,7 @@ bun install
 bun dev
 ```
 
-## Libraries
+### Libraries
 
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
@@ -63,7 +91,7 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 - Language selector
 - PostHog OR Vercel flags OR Statsig
 
-## AI Agent Support
+### AI Agent Support
 
 This project ships with pre-configured rules and skills for AI coding assistants (Claude Code, Cursor, etc.).
 
@@ -74,10 +102,10 @@ This project ships with pre-configured rules and skills for AI coding assistants
 
 No extra setup required — the rules and skills are picked up automatically when you open the project in a supported editor.
 
-## Contributing
+### Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
 
-## License
+### License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
