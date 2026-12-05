@@ -34,6 +34,9 @@ echo '{"rootDirectory":"apps/web"}' > body.json
 vercel api "/v9/projects/<project-id>?teamId=<team-id>" --method PATCH --input body.json
 ```
 
+The framework preset comes from `apps/web/vercel.json` (`"framework": "nextjs"`).
+Do not rely on auto-detection: a project created while the repository held no Next.js app gets the "Other" preset, which serves the build as static files and answers every route with `404 NOT_FOUND` even though `next build` succeeds.
+
 Pick one way to link and stick to it:
 
 - `vercel link --repo` at the repository root links the whole monorepo and writes `.vercel/repo.json`.
