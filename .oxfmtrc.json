@@ -2,5 +2,10 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["**/node_modules/**", "**/skills/design-taste-frontend/**"]
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/skills/design-taste-frontend/**",
+    "Vendor/**",
+    ".build/**"
+  ]
 }

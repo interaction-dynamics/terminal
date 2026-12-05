@@ -76,7 +76,12 @@
     "builtin": true
   },
   "globals": {},
-  "ignorePatterns": ["**/node_modules/**", "**/skills/design-taste-frontend/**"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/skills/design-taste-frontend/**",
+    "Vendor/**",
+    ".build/**"
+  ],
   "overrides": [
     {
       "files": [".agents/**", ".config/scripts/**"],
