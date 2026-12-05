@@ -1,10 +1,17 @@
 name: Validate Code
 # Runs on pull requests only: the push to master after a merge would repeat the checks the
 # pull request already passed (ADR 0048). Run it by hand from the Actions tab when needed.
+# Skipped when a pull request only changes the macOS app: every check here ignores apps/macos
+# (ADR 0054).
 on:
   workflow_dispatch:
   pull_request:
     branches: [master]
+    paths-ignore:
+      - apps/macos/**
+      - .github/workflows/features.yml
+      - .github/workflows/macos-build.yml
+      - .github/workflows/release.yml
 permissions:
   contents: read
   id-token: write

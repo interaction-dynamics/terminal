@@ -2,10 +2,17 @@ name: Features
 
 # Checks the macOS app's feature folders (apps/macos/specs/12-feature-breakdown.md) with features-cli:
 # duplicate names, missing owners, broken specs and decision records.
+# Runs only when the macOS app or this workflow changes (ADR 0054).
 on:
   pull_request:
+    paths:
+      - apps/macos/**
+      - .github/workflows/features.yml
   push:
     branches: [master]
+    paths:
+      - apps/macos/**
+      - .github/workflows/features.yml
 
 # Only reads the repository.
 permissions:
