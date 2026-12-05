@@ -1,0 +1,106 @@
+# Every push to master that changes the macOS app (apps/macos) publishes it as a GitHub release
+# (ADR 0055, apps/macos/specs/10-updates.md):
+#
+#   v<major>.<minor>.<run number>, with Terminal-<version>.zip and its Ed25519 signature (.zip.sig)
+#
+# major.minor comes from DEV_VERSION in apps/macos/scripts/bundle.ts; each run takes the next patch.
+# The release is marked latest, so the website's download link and the in-app updater pick it up.
+# Needs the UPDATE_SIGNING_KEY secret (from apps/macos: bun scripts/release-keys.ts --set-secret).
+
+name: Release macOS App
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - apps/macos/**
+      - mise.toml
+      - .github/workflows/macos-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Never cancel a run half-way through publishing; queue the next merge behind it.
+concurrency:
+  group: macos-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release macOS App
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/macos
+    steps:
+      - uses: actions/checkout@v4
+
+      # Zig and Bun, pinned in mise.toml.
+      - uses: jdx/mise-action@v2
+
+      - name: Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Cache libghostty
+        id: libghostty
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/macos/Vendor/ghostty/GhosttyKit.xcframework
+            apps/macos/Vendor/ghostty/share
+            apps/macos/Vendor/ghostty/LICENSE
+          key: libghostty-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/macos/scripts/build-libghostty.ts', 'mise.toml') }}
+
+      - name: Build libghostty
+        if: steps.libghostty.outputs.cache-hit != 'true'
+        run: bun scripts/build-libghostty.ts
+
+      - name: Tests
+        run: swift test
+
+      - name: Version
+        id: version
+        # DEV_VERSION in scripts/bundle.ts sets major.minor; each run of this workflow takes the next patch.
+        run: |
+          base=$(sed -n 's/^const DEV_VERSION = "\([0-9]*\.[0-9]*\)\.[0-9]*";.*/\1/p' scripts/bundle.ts)
+          if [ -z "$base" ]; then
+            echo "::error::Could not read DEV_VERSION from scripts/bundle.ts"
+            exit 1
+          fi
+          version="$base.$GITHUB_RUN_NUMBER"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app
+        run: bun scripts/bundle.ts --version "$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
+      - name: Zip and sign
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: bun scripts/release-package.ts "$VERSION"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          archive="dist/Terminal-$VERSION.zip"
+          checksum=$(shasum -a 256 "$archive" | cut -d' ' -f1)
+          sed -e "s/{version}/$VERSION/g" -e "s/{sha256}/$checksum/g" release-notes.md > "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A re-run of the same workflow run: replace the files.
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --target "$GITHUB_SHA" \
+              --title "Terminal $VERSION" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --generate-notes \
+              --latest
+          fi

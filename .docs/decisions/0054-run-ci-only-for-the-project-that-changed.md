@@ -18,7 +18,7 @@ How should each workflow decide whether to run?
 
 Chosen option: "Workflow-level `paths` / `paths-ignore` filters", because they need no extra action or job and `master` has no required status checks, so a workflow that does not start cannot block a merge.
 
-- `Validate Code` ignores pull requests that only change `apps/macos/**` or the macOS-only workflows (`features.yml`, `macos-build.yml`, `release.yml`).
+- `Validate Code` ignores pull requests that only change `apps/macos/**` or the macOS-only workflows (`features.yml`, `macos-build.yml`, `release.yml`; both replaced by `macos-release.yml` in ADR 0055).
   Any other file, including `.docs`, `specs/`, root config, `mise.toml` (it also pins the Node and Bun versions the website uses) and `validate.yml` itself, still runs it.
 - `Features` runs only when `apps/macos/**` or `features.yml` changes.
 - `macOS Build` keeps its existing filter; `Release` runs on version tags; `Audit Dependencies` keeps its filter on `bun.lock` and `package.json` files; `Validate PR Title` runs on every pull request because it checks the title, not the files.

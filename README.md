@@ -45,8 +45,8 @@ Launch with `TERMINAL_DEBUG=1` to print shell events to stderr.
 
 ### Release
 
-`git tag v0.2.0 && git push origin v0.2.0` builds and publishes a GitHub
-release; the app offers it to installed copies. One-time setup and details:
+Every merge into `master` that changes `apps/macos` publishes a GitHub release
+(`v0.1.<run>`); the app offers it to installed copies. One-time setup and details:
 [apps/macos/specs/10-updates.md](apps/macos/specs/10-updates.md).
 
 ## The website

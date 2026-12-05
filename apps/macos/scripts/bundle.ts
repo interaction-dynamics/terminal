@@ -18,6 +18,8 @@ import { join } from "node:path";
 // App identity lives here (the name is still an open question, specs/08-open-questions.md).
 const APP_NAME = "Terminal";
 const BUNDLE_ID = "io.interaction-dynamics.terminal";
+// major.minor of the releases too: the release workflow adds its run number as the patch
+// (.github/workflows/macos-release.yml). Bump it to start a new series.
 const DEV_VERSION = "0.1.0";
 const MIN_MACOS = "14.0";
 

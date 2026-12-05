@@ -10,8 +10,7 @@ on:
     paths-ignore:
       - apps/macos/**
       - .github/workflows/features.yml
-      - .github/workflows/macos-build.yml
-      - .github/workflows/release.yml
+      - .github/workflows/macos-release.yml
 permissions:
   contents: read
   id-token: write

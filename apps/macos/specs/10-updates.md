@@ -9,33 +9,42 @@ than Sparkle.
 
 ## Making a release
 
+Every merge into `master` that changes the app publishes a release, the same
+way as the Work Productivity menu bar app (ADR 0055).
+
 1. Once, from `apps/macos`: `bun scripts/release-keys.ts --set-secret` creates the Ed25519 key
    pair. The public key goes to `Resources/update-public-key.txt`
    (committed); the private key goes to the `UPDATE_SIGNING_KEY` GitHub secret,
    with a copy in `~/.config/terminal-release/` to keep somewhere safe.
-2. Each release: `git tag v0.2.0 && git push origin v0.2.0`.
-3. `.github/workflows/release.yml` builds libghostty (cached), runs the
-   tests, builds the app with that version (`bun scripts/bundle.ts --version`),
-   zips it and signs the zip (`bun scripts/release-package.ts`), then creates
-   the GitHub release with `Terminal-<version>.zip` and
-   `Terminal-<version>.zip.sig`, and notes generated from the commits.
+2. Each push to `master` that changes `apps/macos` (or `mise.toml`, or the
+   workflow), or a run started by hand from the Actions tab, runs
+   `.github/workflows/macos-release.yml`: it builds libghostty (cached), runs
+   the tests, builds the app with version `<major>.<minor>.<run number>`
+   (`bun scripts/bundle.ts --version`), zips and signs it
+   (`bun scripts/release-package.ts`), then creates the GitHub release
+   `v<version>` on the merged commit, marked latest, with
+   `Terminal-<version>.zip` and `Terminal-<version>.zip.sig`.
+3. The notes are `apps/macos/release-notes.md` (install steps, version and the
+   zip's SHA-256 filled in), then GitHub's list of merged pull requests.
+4. `major.minor` is `DEV_VERSION` in `scripts/bundle.ts`; bump it to start a
+   new series. The patch counts workflow runs, so it jumps.
+5. Re-running a run reuses its tag and replaces the files.
 
 Builds are for Apple silicon (libghostty is built for the runner's arch).
 
 ## Builds from master
 
 Asked by Thibault (2026-12-05): a build that can be downloaded after each
-build on master.
+build on master. Then (2026-12-05): "create an artifact that can be
+installed every time on master the same way it is done for the
+work-productivity repository".
 
-- `.github/workflows/macos-build.yml` runs on every push to `master` that
-  changes `apps/macos` (or by hand from the Actions tab): it runs the tests,
-  builds the app with `bun scripts/bundle.ts` and uploads
-  `Terminal-<short sha>.zip` as an artifact of the run, kept 30 days.
-- Download it from Actions → macOS Build → the run → Artifacts (needs a
-  GitHub account with access to the repository).
-- These are development builds: version 0.1.0, ad-hoc signed, **updater
-  off**, so they never replace themselves with a release. Same right-click →
-  Open (or `xattr`) on first launch as releases.
+- Every build from `master` is a release (above): download it from the
+  repository's latest release, or from the website's download link. No GitHub
+  account needed, nothing expires.
+- Installed copies update themselves to it (updater on), so the installed app
+  follows `master`.
+- Same right-click → Open (or `xattr`) on first launch.
 
 ## Signing
 
