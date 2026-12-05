@@ -13,6 +13,7 @@ Lets the user run several shells in one window, each in a tab named after its fo
 - `Session` is one tab: its shell, its terminal surface, and the smart-input state driven by the shell integration (starting, at prompt, running).
 - `TabSidebarView` (default, left) and `TabBarView` (top) draw the tabs; `⌘T`, `⌘W`, `⌘1`–`⌘9` come from the window.
 - A background tab that finishes a command gets a dot until it is viewed.
+- Each tab has a ⋮ menu (also on right-click), built in `TabActions.swift`: pin, rename (an inline `TabRenameField`), colour, open in a new window, close. The window's controller carries them out (`TerminalContentController+TabMenu.swift`).
 
 ## Related
 

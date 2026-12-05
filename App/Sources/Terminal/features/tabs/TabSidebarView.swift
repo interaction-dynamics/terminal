@@ -1,8 +1,9 @@
 import AppKit
 
 /// Vertical tab list (specs/02-look.md), left or right of the terminal:
-/// a "New tab" row, then one card per tab with its title, its folder in dim
-/// text and its ⌘N shortcut (a close button on hover).
+/// a "New tab" row, then one card per tab. The title line carries the
+/// ⌘N shortcut on its right (the ⋮ menu and close buttons on hover), so the
+/// folder line below gets the card's full width.
 /// In the hotkey dropdown (`compactHeader`) the first row is a + on the left,
 /// with the menu button (placed by the root view) on the right.
 final class TabSidebarView: NSView {
@@ -12,9 +13,14 @@ final class TabSidebarView: NSView {
     var onSelect: ((Int) -> Void)?
     var onClose: ((Int) -> Void)?
     var onNew: (() -> Void)?
+    /// Open tab `i`'s menu, anchored under a rect in this view.
+    var onMenu: ((Int, NSRect) -> Void)?
+    /// Double-click on a tab: rename it.
+    var onRename: ((Int) -> Void)?
 
     private var hovered: Int?
     private var hoveredClose = false
+    private var hoveredMenu = false
     private var hoveredNew = false
     private var trackingArea: NSTrackingArea?
 
@@ -37,10 +43,30 @@ final class TabSidebarView: NSView {
                       width: bounds.width - 2 * Theme.sidebarMargin, height: Theme.sidebarCardHeight)
     }
 
-    private func closeRect(_ i: Int) -> NSRect {
+    /// Middle of the title line (the card's middle when it has no folder line).
+    private func titleMidY(_ i: Int) -> CGFloat {
         let r = cardRect(i)
-        return NSRect(x: r.maxX - 24, y: r.midY - 9, width: 18, height: 18)
+        return items[i].detail.isEmpty ? r.midY : r.minY + 15
     }
+
+    private func closeRect(_ i: Int) -> NSRect {
+        let r = cardRect(i), s = Theme.tabControlSize
+        return NSRect(x: r.maxX - 5 - s, y: titleMidY(i) - s / 2, width: s, height: s)
+    }
+
+    private func menuRect(_ i: Int) -> NSRect? {
+        guard items[i].hasMenu else { return nil }
+        return closeRect(i).offsetBy(dx: -Theme.tabControlSize - 1, dy: 0)
+    }
+
+    /// Where the rename field goes: over the title line, left of the buttons.
+    func titleRect(_ i: Int) -> NSRect {
+        let r = cardRect(i)
+        let right = (menuRect(i) ?? closeRect(i)).minX - 4
+        return NSRect(x: r.minX + 6, y: titleMidY(i) - 9, width: right - r.minX - 6, height: 18)
+    }
+
+    private static let shortcutAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 10.5)]
 
     override func draw(_ dirtyRect: NSRect) {
         let theme = Theme.current
@@ -61,9 +87,9 @@ final class TabSidebarView: NSView {
         }
         let newColor = hoveredNew ? theme.foreground : theme.dim
         if compactHeader {
-            drawPlus(in: NSRect(x: nr.midX - 5.5, y: nr.midY - 5.5, width: 11, height: 11), color: newColor)
+            TabGlyph.plus(in: NSRect(x: nr.midX - 5.5, y: nr.midY - 5.5, width: 11, height: 11), color: newColor)
         } else {
-            drawPlus(in: NSRect(x: nr.minX + 10, y: nr.midY - 5, width: 10, height: 10), color: newColor)
+            TabGlyph.plus(in: NSRect(x: nr.minX + 10, y: nr.midY - 5, width: 10, height: 10), color: newColor)
             ("New tab" as NSString).draw(at: NSPoint(x: nr.minX + 28, y: nr.midY - 8), withAttributes: [
                 .font: NSFont.systemFont(ofSize: 12), .foregroundColor: newColor,
             ])
@@ -84,15 +110,22 @@ final class TabSidebarView: NSView {
                 theme.tabHover.setFill()
                 path.fill()
             }
+            if let color = item.color {
+                color.setFill()
+                let strip = NSRect(x: r.minX + 3, y: r.minY + 8, width: Theme.tabColorStrip, height: r.height - 16)
+                NSBezierPath(roundedRect: strip, xRadius: Theme.tabColorStrip / 2, yRadius: Theme.tabColorStrip / 2).fill()
+            }
 
+            let midY = titleMidY(i)
             var x = r.minX + 10
             if item.bell {
                 theme.accent.setFill()
-                NSBezierPath(ovalIn: NSRect(x: x, y: r.minY + 13, width: 6, height: 6)).fill()
+                NSBezierPath(ovalIn: NSRect(x: x, y: midY - 3, width: 6, height: 6)).fill()
                 x += 11
             }
-            // A card without a folder line (Settings) centres its title.
-            let labelY = item.detail.isEmpty ? r.midY - 8 : r.minY + 7
+            if item.pinned {
+                x += TabGlyph.pin(at: NSPoint(x: x, y: midY), color: item.active ? theme.foreground : theme.dim) + 5
+            }
             if let name = item.symbol, let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) {
                 let symbol = image.withSymbolConfiguration(.init(pointSize: 12, weight: .regular)) ?? image
                 let size = symbol.size
@@ -102,16 +135,33 @@ final class TabSidebarView: NSView {
                     rect.fill(using: .sourceAtop)
                     return true
                 }
-                tinted.draw(in: NSRect(x: x, y: r.midY - size.height / 2, width: size.width, height: size.height))
+                tinted.draw(in: NSRect(x: x, y: midY - size.height / 2, width: size.width, height: size.height))
                 x += size.width + 7
             }
-            let right = r.maxX - 34
+
+            // Top-right of the card: the shortcut, or the ⋮ and close buttons on hover.
+            var right = r.maxX - 10
+            if hovered == i {
+                let cr = closeRect(i)
+                if hoveredClose { TabGlyph.hoverBackground(cr) }
+                TabGlyph.x(in: cr.insetBy(dx: 5, dy: 5), color: hoveredClose ? theme.foreground : theme.dim)
+                right = cr.minX - 4
+                if let mr = menuRect(i) {
+                    if hoveredMenu { TabGlyph.hoverBackground(mr) }
+                    TabGlyph.dots(in: mr, color: hoveredMenu ? theme.foreground : theme.dim)
+                    right = mr.minX - 4
+                }
+            } else if i < 9, item.symbol == nil {
+                let w = drawShortcut(i == 8 ? "⌘9" : "⌘\(i + 1)", right: r.maxX - 10, midY: midY, color: theme.dim)
+                right -= w + 6
+            }
+
             let truncating: NSParagraphStyle = {
                 let p = NSMutableParagraphStyle()
                 p.lineBreakMode = .byTruncatingMiddle
                 return p
             }()
-            (item.label as NSString).draw(in: NSRect(x: x, y: labelY, width: right - x, height: 16), withAttributes: [
+            (item.label as NSString).draw(in: NSRect(x: x, y: midY - 8, width: max(0, right - x), height: 16), withAttributes: [
                 .font: NSFont.systemFont(ofSize: 12, weight: item.active ? .medium : .regular),
                 .foregroundColor: item.active ? theme.foreground : theme.foreground.withAlphaComponent(0.8),
                 .paragraphStyle: truncating,
@@ -122,50 +172,21 @@ final class TabSidebarView: NSView {
                     p.lineBreakMode = .byTruncatingHead
                     return p
                 }()
-                (item.detail as NSString).draw(in: NSRect(x: r.minX + 10, y: r.minY + 24, width: right - r.minX - 10, height: 14), withAttributes: [
+                (item.detail as NSString).draw(in: NSRect(x: r.minX + 10, y: r.minY + 24, width: r.width - 20, height: 14), withAttributes: [
                     .font: NSFont.systemFont(ofSize: 10.5), .foregroundColor: theme.dim, .paragraphStyle: head,
                 ])
-            }
-
-            if hovered == i {
-                let cr = closeRect(i)
-                if hoveredClose {
-                    theme.tabActive.setFill()
-                    NSBezierPath(roundedRect: cr, xRadius: 4, yRadius: 4).fill()
-                }
-                drawX(in: cr.insetBy(dx: 5, dy: 5), color: hoveredClose ? theme.foreground : theme.dim)
-            } else if i < 9, item.symbol == nil {
-                drawShortcut(i == 8 ? "⌘9" : "⌘\(i + 1)", right: r.maxX - 10, midY: r.midY, color: theme.dim)
             }
         }
     }
 
-    private func drawShortcut(_ text: String, right: CGFloat, midY: CGFloat, color: NSColor) {
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 10.5), .foregroundColor: color.withAlphaComponent(0.7),
-        ]
+    /// Draws a shortcut right-aligned at `right`; returns its width.
+    @discardableResult
+    private func drawShortcut(_ text: String, right: CGFloat, midY: CGFloat, color: NSColor) -> CGFloat {
+        var attrs = Self.shortcutAttrs
+        attrs[.foregroundColor] = color.withAlphaComponent(0.7)
         let size = (text as NSString).size(withAttributes: attrs)
         (text as NSString).draw(at: NSPoint(x: right - size.width, y: midY - size.height / 2), withAttributes: attrs)
-    }
-
-    private func drawX(in r: NSRect, color: NSColor) {
-        let p = NSBezierPath()
-        p.move(to: NSPoint(x: r.minX, y: r.minY)); p.line(to: NSPoint(x: r.maxX, y: r.maxY))
-        p.move(to: NSPoint(x: r.maxX, y: r.minY)); p.line(to: NSPoint(x: r.minX, y: r.maxY))
-        p.lineWidth = 1.3
-        p.lineCapStyle = .round
-        color.setStroke()
-        p.stroke()
-    }
-
-    private func drawPlus(in r: NSRect, color: NSColor) {
-        let p = NSBezierPath()
-        p.move(to: NSPoint(x: r.midX, y: r.minY)); p.line(to: NSPoint(x: r.midX, y: r.maxY))
-        p.move(to: NSPoint(x: r.minX, y: r.midY)); p.line(to: NSPoint(x: r.maxX, y: r.midY))
-        p.lineWidth = 1.4
-        p.lineCapStyle = .round
-        color.setStroke()
-        p.stroke()
+        return size.width
     }
 
     // MARK: Mouse
@@ -190,15 +211,16 @@ final class TabSidebarView: NSView {
         let p = convert(event.locationInWindow, from: nil)
         let h = index(at: p)
         let hc = h.map { closeRect($0).contains(p) } ?? false
+        let hm = h.flatMap { menuRect($0)?.contains(p) } ?? false
         let hn = newRect.contains(p)
-        if h != hovered || hc != hoveredClose || hn != hoveredNew {
-            hovered = h; hoveredClose = hc; hoveredNew = hn
+        if h != hovered || hc != hoveredClose || hm != hoveredMenu || hn != hoveredNew {
+            hovered = h; hoveredClose = hc; hoveredMenu = hm; hoveredNew = hn
             needsDisplay = true
         }
     }
 
     override func mouseExited(with event: NSEvent) {
-        hovered = nil; hoveredClose = false; hoveredNew = false
+        hovered = nil; hoveredClose = false; hoveredMenu = false; hoveredNew = false
         needsDisplay = true
     }
 
@@ -206,7 +228,15 @@ final class TabSidebarView: NSView {
         let p = convert(event.locationInWindow, from: nil)
         if newRect.contains(p) { onNew?(); return }
         guard let i = index(at: p) else { return }
-        if closeRect(i).contains(p), hovered == i { onClose?(i) } else { onSelect?(i) }
+        if hovered == i, closeRect(i).contains(p) { onClose?(i); return }
+        if hovered == i, let mr = menuRect(i), mr.contains(p) { onMenu?(i, mr); return }
+        if event.clickCount == 2, items[i].hasMenu { onRename?(i) } else { onSelect?(i) }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        let p = convert(event.locationInWindow, from: nil)
+        guard let i = index(at: p), items[i].hasMenu else { return }
+        onMenu?(i, NSRect(x: p.x, y: p.y, width: 0, height: 0))
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -214,6 +244,7 @@ final class TabSidebarView: NSView {
         if let i = index(at: convert(event.locationInWindow, from: nil)) { onClose?(i) }
     }
 }
+
 
 /// The strip across the top of the window: traffic lights on the left, the
 /// settings gear on the right, the active tab's title in between when the

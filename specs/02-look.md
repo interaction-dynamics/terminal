@@ -12,9 +12,28 @@ Thibault's current Warp setup.
   - Top of the sidebar: a **"New tab" row** (`+`, `⌘T`); a **"Search tabs…"
     field** comes later.
   - Each tab is a small card: an icon (shell, or the running program), the
-    title (folder or running command, truncated with "…"), the full path
-    below it in dim text, and its shortcut on the right (`⌘1`, `⌘2`…).
-    The selected tab has a slightly lighter background and a thin border.
+    title (folder or running command, truncated with "…") with its shortcut
+    (`⌘1`, `⌘2`…) in the top-right corner, and the full path below it in dim
+    text across the card's whole width. The selected tab has a slightly
+    lighter background and a thin border.
+  - On hover, the shortcut gives way to two buttons in the same top-right
+    corner: **⋮** (the tab menu) and **×** (close).
+  - **Tab menu** (⋮, or right-click on the tab): Pin Tab / Unpin Tab, Rename
+    Tab…, Color ▸ (None, or a colour from the theme's ANSI palette: red,
+    yellow, green, cyan, blue, magenta), Open in New Window, Close Tab.
+    - **Pinned** tabs stay together at the top of the list, with a pin
+      before the title. New tabs open below them. ⌘W still closes them.
+    - **Rename** edits the title in place (double-clicking the tab does the
+      same): Enter or clicking away keeps it, Esc cancels, an empty name
+      goes back to the automatic one (folder or running command).
+    - **Color** draws a thin strip on the card's left edge (under the tab
+      in the top bar).
+    - **Open in New Window** moves the tab, with its running shell, to a
+      new normal window. Off for the only tab of a normal window.
+    - Pin, name and colour last as long as the tab (not saved across
+      launches, like the tabs themselves).
+  - The top tab bar has the same ⋮ and × on hover, the same menu and the
+    same double-click to rename.
 - **Title strip** across the top of the window: traffic lights on the left,
   the active tab's title in the middle (sidebar modes), and a **menu button**
   (`…` in a circle) always visible at the top-right. The strip drags the
