@@ -2,7 +2,7 @@
   "name": "@ship-it/web",
   "version": "0.1.0",
   "repository": {
-    "url": "https://github.com/interaction-dynamics/ship-it"
+    "url": "https://github.com/interaction-dynamics/terminal"
   },
   "type": "module",
   "scripts": {

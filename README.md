@@ -1,18 +1,19 @@
-# Ship it
+# Zeph
 
-A boilerplate with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/) following the best practices and using the latest technologies.
+**What Warp should have been.**
 
-## Use as a Base for Your Project
+A fast, light terminal for macOS, built on Ghostty's engine. This repository holds the Zeph website.
+
+Built on [Ship it](https://github.com/interaction-dynamics/ship-it), a boilerplate with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/).
+
+## Pull Boilerplate Updates
 
 ```bash
-git clone <your-repository-url>
 git remote add boilerplate git@github.com:interaction-dynamics/ship-it.git
 git pull boilerplate master --rebase
 ```
 
 > You can also follow the steps in the [GETTING_STARTED.md](./GETTING_STARTED.md) for more customization.
->
-> To rename the project, ask your coding agent to run the `rebrand-project` skill: it replaces every "Ship it" variant with your product's name and lists the images to replace by hand.
 
 ## Getting Started
 

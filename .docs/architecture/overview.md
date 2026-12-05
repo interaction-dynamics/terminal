@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This document describes the high-level architecture of the ship-it boilerplate:
+This document describes the high-level architecture of the Zeph repository (built on the Ship it boilerplate):
 how the repository is structured, how business logic is isolated from external
 vendors, and how the design system is organised.
 
@@ -12,7 +12,7 @@ The repository is a Bun workspace.
 Top-level directories map directly to concerns:
 
 ```
-ship-it/
+zeph/
 ├── apps/web/           # Next.js web application
 ├── config/typescript/  # Shared TypeScript configuration
 ├── domain/entities/    # Domain models (shared across apps)

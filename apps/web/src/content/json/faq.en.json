@@ -1,24 +1,40 @@
 {
   "faq": [
     {
-      "question": "How do I create an account?",
-      "answer": "To create an account, click on the \"Sign Up\" button in the top right corner of our website. Fill in your details in the registration form and click \"Create Account\". You'll receive a confirmation email to verify your account."
+      "question": "Is Zeph free?",
+      "answer": "Yes. Zeph is free and open source under the MIT licence. There is no account, no trial and nothing to unlock."
     },
     {
-      "question": "What payment methods do you accept?",
-      "answer": "We accept all major credit cards (Visa, MasterCard, American Express), PayPal, and bank transfers. For enterprise customers, we also offer invoicing options. All payments are processed securely through our payment gateway."
+      "question": "Which Macs does it run on?",
+      "answer": "Any Mac running macOS 14 Sonoma or later. Zeph is a Mac app only: there is no Linux or Windows version."
     },
     {
-      "question": "Can I cancel my subscription at any time?",
-      "answer": "Yes, you can cancel your subscription at any time. To cancel your subscription, go to your account settings and click on the \"Cancel Subscription\" button. Your subscription will be canceled immediately, and you won't be charged for the next billing cycle."
+      "question": "How is it different from Ghostty?",
+      "answer": "Zeph uses libghostty, Ghostty's core, for everything a terminal has to get right: escape codes, screen state and GPU rendering on Metal. On top of it, Zeph adds a tab sidebar, a command line you can edit with the mouse, autocompletion learned from your history and a hotkey window."
     },
     {
-      "question": "How can I contact customer support?",
-      "answer": "Our customer support team is available 24/7. You can reach us through the \"Contact Us\" form on our website, by emailing support@example.com, or by calling our toll-free number at 1-800-123-4567. We typically respond to email inquiries within 24 hours."
+      "question": "macOS says Zeph can't be opened. What do I do?",
+      "answer": "Builds are not notarised yet, so the first launch needs one extra step: right-click Zeph in Applications and choose Open, or click Open Anyway in System Settings › Privacy & Security. After that it opens normally."
     },
     {
-      "question": "Do you offer refunds?",
-      "answer": "We take data security very seriously. All data is encrypted both in transit and at rest. We use industry-standard security protocols and regularly undergo security audits. We never share your personal information with third parties without your consent. For more details, please review our Privacy Policy."
+      "question": "Does Zeph send any data?",
+      "answer": "No. There is no account, no telemetry and no cloud sync, and your command history stays on your Mac. The only network call is a check for a new version on GitHub, at launch and once a day."
+    },
+    {
+      "question": "Does it have AI features?",
+      "answer": "No, not by default. Leaving out AI, sign-in and cloud features is what keeps Zeph fast. Your favourite coding agent runs in it like any other command."
+    },
+    {
+      "question": "Which shells does it support?",
+      "answer": "zsh, bash, fish or any other shell installed on your Mac. The smart input and the command headers need zsh for now; other shells work as a plain terminal."
+    },
+    {
+      "question": "How do I open the hotkey window?",
+      "answer": "Press ⌘⇧\\ from any app. Press it again, or click another app, to hide it. You can change the shortcut and turn off hiding on click in Settings."
+    },
+    {
+      "question": "How do updates work?",
+      "answer": "When a new version is out, a banner appears at the top of the window. Click Install and Relaunch and Zeph updates itself; nothing is installed without your click."
     }
   ]
 }

@@ -13,8 +13,8 @@ const messages = {
 describe('findTranslation', () => {
   it('resolves a nested key and returns a plain string when every argument is a string', () => {
     expect(
-      findTranslation('greeting.hello', messages, 'common', { name: 'Ada', place: 'Ship It' }),
-    ).toBe('Hello Ada, welcome to Ship It!');
+      findTranslation('greeting.hello', messages, 'common', { name: 'Ada', place: 'Zeph' }),
+    ).toBe('Hello Ada, welcome to Zeph!');
   });
 
   it('renders React element arguments in place', () => {

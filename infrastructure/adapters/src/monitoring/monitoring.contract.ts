@@ -68,9 +68,9 @@ export function describeTelemetryContract(vendor: string, harness: TelemetryCont
     it('registers tracing under the given service name', async () => {
       const registerTelemetry = await harness.load();
 
-      registerTelemetry('ship-it-web');
+      registerTelemetry('zeph-web');
 
-      expect(harness.registeredServices()).toEqual(['ship-it-web']);
+      expect(harness.registeredServices()).toEqual(['zeph-web']);
     });
   });
 }

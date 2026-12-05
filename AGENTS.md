@@ -1,6 +1,6 @@
-# Ship it
+# Zeph
 
-Boilerplate for modern web projects: a Bun workspaces + Turborepo monorepo.
+A fast, light terminal for macOS. This repository holds its website: a Bun workspaces + Turborepo monorepo built on the Ship it boilerplate.
 
 - `apps/web` — Next.js App Router application (has its own `AGENTS.md`).
 - `infrastructure/adapters` — vendor adapters behind ports, imported as `@ship-it/adapters/<capability>`.

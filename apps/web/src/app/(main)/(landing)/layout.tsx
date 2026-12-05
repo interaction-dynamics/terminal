@@ -1,4 +1,4 @@
-import { Terminal } from 'lucide-react';
+import Image from 'next/image';
 import { DarkModeToggle } from '@/components/dark-mode-toggle';
 import { LanguageSelector } from '@/components/language-selector';
 import { Footer } from '@/components/sitemap-footer';
@@ -22,9 +22,7 @@ async function Header() {
     <header className="flex flex-row justify-between items-stretch gap-4 p-4 top-0">
       <div className="flex flex-row items-center text-xl font-bold space-x-2">
         {hideLogo ? null : (
-          <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-            <Terminal className="w-4 h-4 text-black" />
-          </div>
+          <Image src="/zeph-mark.svg" alt="" width={32} height={32} className="rounded-lg" />
         )}
         <span className="text-xl font-bold text-foreground">{getProductName()}</span>
       </div>

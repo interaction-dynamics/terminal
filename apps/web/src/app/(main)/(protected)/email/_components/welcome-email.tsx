@@ -29,7 +29,7 @@ export function WelcomeEmail(props: WelcomeEmailProps) {
                 Welcome to {getProductName()}!
               </Text>
               <Text className="m-0 mb-8 text-base leading-relaxed text-neutral-400">
-                You're all set. Start shipping your next project today.
+                You're all set. Open a terminal and go.
               </Text>
               <Button
                 href={url}

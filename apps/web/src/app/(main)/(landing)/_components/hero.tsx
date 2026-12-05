@@ -1,11 +1,12 @@
 'use client';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from '@/adapters/translation';
 import { AnimatedGradientText } from '@/components/magicui/animated-gradient-text';
 import { Button } from '@/components/ui/button';
 import { Cover } from '@/components/ui/cover';
-import { getRepositoryUrl } from '@/config/repository';
+import { getProductName } from '@/config/project';
+import { getLatestReleaseUrl, getRepositoryUrl } from '@/config/repository';
 import { cn } from '@/lib/utils';
 
 export function Hero() {
@@ -42,7 +43,7 @@ export function Hero() {
               />
               🎉 <hr className="mx-2 h-4 w-px shrink-0 bg-neutral-500" />
               <AnimatedGradientText className="text-sm font-medium">
-                {t('The most advanced Next')}
+                {t('tagline')}
               </AnimatedGradientText>
               <ChevronRight
                 className="ml-1 size-4 stroke-neutral-500 transition-transform
@@ -54,24 +55,31 @@ export function Hero() {
           {/* <div className="inline-flex items-center space-x-2 bg-zinc-900 px-4 py-2 rounded-full mb-8 border border-zinc-800">
             <Star className="w-4 h-4 text-yellow-400" />
             <span className="text-sm text-zinc-300">
-              The most advanced Next.js boilerplate
+              What Warp should have been
             </span>
           </div> */}
 
           <h1 className="text-6xl md:text-7xl font-bold mb-6 text-foreground leading-tight">
-            Ship Your Next.js
-            <br /> App <Cover>in Minutes</Cover>
+            The terminal,
+            <br /> <Cover>fast and light</Cover>
           </h1>
 
           <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-            The ultimate production-ready Next.js boilerplate with authentication, database,
-            payments, and everything you need to launch your SaaS faster than ever.
+            {getProductName()} is a macOS terminal built on Ghostty's engine: quick to open, light
+            to run, and out of your way.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
-            <Button size="lg" variant="secondary" className="space-x-2">
-              <span>Get Started</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <Button size="lg" variant="secondary" className="space-x-2" asChild>
+              <a
+                href={getLatestReleaseUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center space-x-2"
+              >
+                <Download aria-hidden="true" className="w-5 h-5" />
+                <span>Download for macOS</span>
+              </a>
             </Button>
             <Button size="lg" className="space-x-2" asChild>
               <a

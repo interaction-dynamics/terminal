@@ -15,7 +15,7 @@ interface OTPEmailProps {
 }
 
 const titles: Record<OTPEmailProps['type'], string> = {
-  'sign-in': 'Sign in to Ship It',
+  'sign-in': 'Sign in to Zeph',
   'email-verification': 'Verify your email',
   'forget-password': 'Reset your password',
   'change-email': 'Confirm email change',
