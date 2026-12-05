@@ -129,8 +129,7 @@ The web application follows Next.js App Router conventions.
 ```
 apps/web/src/
 ├── app/(main)/          # Route segments; a segment that isolates a feature is one (README `feature: true`)
-│   ├── blog/
-│   ├── pricing/
+│   ├── (landing)/      # The one-page website (ADR 0056) and its private `_components/`
 │   └── …
 ├── features/            # Features used by several routes, composition pages, layouts or adapters
 ├── adapters/            # `translation`, `experimentation` (see above)
@@ -151,7 +150,7 @@ A feature has one of two homes:
 
 | Home                                       | When                                                                       | Layout                                                                                     |
 | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Route folder with a `feature: true` README | The route segment (and its sub-routes) isolates the feature: blog          | `page.tsx`, `actions.ts`, private `_components/`, `_use-cases/`, `__tests__/`, `__docs__/` |
+| Route folder with a `feature: true` README | The route segment (and its sub-routes) isolates the feature: checkout      | `page.tsx`, `actions.ts`, private `_components/`, `_use-cases/`, `__tests__/`, `__docs__/` |
 | `apps/web/src/features/<feature>/`         | Several routes, a composition page, a layout or an adapter use the feature | `index.ts` (public API), private `components/`, `use-cases/`, `__tests__/`, `__docs__/`    |
 
 Composition pages that assemble several features, such as the landing page and
@@ -163,8 +162,9 @@ validates the features.
 `bunx features serve apps/web/src` shows the features, owners, specs and decisions in a
 local dashboard.
 
-The site uses both homes: `blog` is a route feature, while `pricing` (a landing
-section with its own route) lives in `features/`.
+The website is one page ([ADR 0056](../decisions/0056-one-page-english-dark-website.md)):
+its sections with a purpose of their own, `pricing` and `faq`, live in `features/`, and the
+purely presentational sections and the app pictures stay in the landing page's `_components/`.
 `.docs/specs/feature-breakdown-apps-web.md` records the breakdown.
 
 ### Server vs. client components

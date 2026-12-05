@@ -24,8 +24,12 @@ async function getLanguages() {
 export async function getLocale() {
   const cookieStore = await cookies();
 
-  if (cookieStore.has(NEXT_LOCALE)) {
-    return cookieStore.get(NEXT_LOCALE)?.value ?? defaultLocale;
+  const locales = configuredLanguages.map((l) => l.locale);
+  const storedLocale = cookieStore.get(NEXT_LOCALE)?.value;
+
+  // A locale stored before it was removed from the config falls back to the negotiated one.
+  if (storedLocale && locales.includes(storedLocale)) {
+    return storedLocale;
   }
 
   const headersList = await headers();
@@ -40,8 +44,6 @@ export async function getLocale() {
   );
 
   const browerLanguages = new Negotiator({ headers: allHeaders }).languages();
-
-  const locales = configuredLanguages.map((l) => l.locale);
 
   try {
     return match(browerLanguages, locales, defaultLocale);

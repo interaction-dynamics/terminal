@@ -21,12 +21,7 @@ export default function GlobalError({
   return (
     <html lang="en">
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" forcedTheme="dark" disableTransitionOnChange>
           <div className="flex flex-col items-center justify-center min-h-screen px-4 py-12 bg-linear-to-b ">
             <div className="w-full max-w-md space-y-8 text-center">
               {/* Simple illustration that works without external styles */}

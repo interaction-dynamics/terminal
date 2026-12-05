@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
 
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   transpilePackages: ['@ship-it/adapters'],
+  // The FAQ and the price are parts of the home page (specs/002-one-page-website).
+  async redirects() {
+    return [
+      { source: '/faq', destination: '/#faq', permanent: true },
+      { source: '/pricing', destination: '/#pricing', permanent: true },
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '50mb',

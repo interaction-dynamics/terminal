@@ -1,64 +1,64 @@
-import { getTranslations } from '@/adapters/translation';
-import { getCompanyName, getSocials } from '@/config/project';
+import Image from 'next/image';
+import { getCompanyName, getProductName, getSocials } from '@/config/project';
+import { getLatestReleaseUrl, getRepositoryUrl } from '@/config/repository';
 import { getCurrentYear } from '@/lib/current-date';
-import { getSocialIcon } from '@/lib/get-social-icon';
-
-const siteMap = {
-  Faq: '/faq',
-  Blog: '/blog',
-  Legal: '/legal',
-};
 
 export async function Footer() {
-  const { t } = await getTranslations('footer');
-
-  const socialsWithIcons = Object.entries(getSocials())
-    .filter(([, url]) => url)
-    .map(([name, url]) => ({
-      icon: getSocialIcon({ name }),
-      name,
-      url,
-    }));
-
-  const links = Object.entries(siteMap).map(([name, href]) => ({
-    name,
-    href,
-  }));
+  const columns = [
+    {
+      title: 'Product',
+      links: [
+        { name: 'Features', href: '/#features' },
+        { name: 'Philosophy', href: '/#philosophy' },
+        { name: 'Pricing', href: '/#pricing' },
+        { name: 'FAQ', href: '/#faq' },
+      ],
+    },
+    {
+      title: 'Resources',
+      links: [
+        { name: 'Download', href: getLatestReleaseUrl(), external: true },
+        { name: 'Source code', href: getRepositoryUrl(), external: true },
+        { name: 'Report an issue', href: `${getRepositoryUrl()}/issues`, external: true },
+      ],
+    },
+    {
+      title: 'Contact',
+      links: [{ name: 'Email', href: getSocials().email }].filter((link) => link.href),
+    },
+  ];
 
   return (
-    <footer data-testid="footer">
-      <div className="mx-auto max-w-7xl overflow-hidden px-6 py-20 sm:py-24 lg:px-8">
-        <nav
-          aria-label="Footer"
-          className="-mb-6 flex flex-wrap justify-center gap-x-12 gap-y-3 text-sm/6"
-        >
-          {links.map((item) => (
-            <a
-              key={item.name}
-              href={item.href}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {t(item.name)}
-            </a>
-          ))}
-        </nav>
-        <div className="mt-16 flex justify-center gap-x-10">
-          {socialsWithIcons
-            .filter((item) => item.icon)
-            .map((item) => (
-              <a
-                key={item.name}
-                href={item.url}
-                className="text-muted-foreground hover:text-foreground"
-                target="_blank"
-              >
-                <span className="sr-only">{item.name}</span>
-                <item.icon aria-hidden="true" className="size-6" />
-              </a>
-            ))}
+    <footer data-testid="footer" className="border-t border-border">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="flex items-start gap-2.5">
+          <Image src="/zeph-mark.svg" alt="" width={22} height={22} className="rounded-md" />
+          <span className="text-sm font-medium text-foreground">{getProductName()}</span>
         </div>
-        <p className="mt-10 text-center text-sm/6 text-muted-foreground">
-          &copy; {getCurrentYear()} {getCompanyName()} All rights reserved.
+        {columns.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="text-sm font-medium text-foreground">{column.title}</h2>
+            <ul className="mt-4 space-y-3">
+              {column.links.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    {...('external' in link && link.external
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="mx-auto max-w-6xl px-6 pb-10">
+        <p className="text-sm text-muted-foreground">
+          &copy; {getCurrentYear()} {getCompanyName()}. Open source under the MIT licence.
         </p>
       </div>
     </footer>
