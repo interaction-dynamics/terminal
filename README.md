@@ -3,18 +3,37 @@
 **What Warp should have been.**
 
 A fast, light terminal for macOS, built on Ghostty's engine.
-This repository holds the app (`App/`, Swift + libghostty) and its website (`apps/web`).
+
+## Projects
+
+This monorepo holds two projects, side by side in `apps/`:
+
+| Project         | Folder                     | Stack                              |
+| --------------- | -------------------------- | ---------------------------------- |
+| **The app**     | [`apps/macos`](apps/macos) | Swift, AppKit, libghostty          |
+| **The website** | [`apps/web`](apps/web)     | Next.js on the Ship it boilerplate |
+
+```text
+apps/
+├── macos/       # the macOS app: Package.swift, Sources/, Tests/, Resources/, scripts/, specs/
+└── web/         # the website (Next.js)
+config/          # website: shared TypeScript configuration
+domain/          # website: domain entities
+infrastructure/  # website: vendor adapters
+specs/           # website: feature specs
+```
 
 ## The app
 
-Start with the [specs](specs/README.md).
+Start with the [specs](apps/macos/specs/README.md).
 
 ### Build
 
 Needs macOS 14+, Xcode with the Metal Toolchain, and [mise](https://mise.jdx.dev)
-(for the pinned Zig and Bun).
+(for the pinned Zig and Bun). Run from `apps/macos`:
 
 ```bash
+cd apps/macos
 xcodebuild -downloadComponent MetalToolchain   # once
 mise install
 bun scripts/build-libghostty.ts                # clones and builds Ghostty v1.4.0 (a few minutes)
@@ -28,9 +47,11 @@ Launch with `TERMINAL_DEBUG=1` to print shell events to stderr.
 
 `git tag v0.2.0 && git push origin v0.2.0` builds and publishes a GitHub
 release; the app offers it to installed copies. One-time setup and details:
-[specs/10-updates.md](specs/10-updates.md).
+[apps/macos/specs/10-updates.md](apps/macos/specs/10-updates.md).
 
 ## The website
+
+Lives in `apps/web`; run its commands from the repository root.
 
 Built on [Ship it](https://github.com/interaction-dynamics/ship-it), a boilerplate with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/).
 

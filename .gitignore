@@ -22,13 +22,13 @@ node_modules/
 .build/
 .swiftpm/
 
-# libghostty build (bun scripts/build-libghostty.ts)
-Vendor/ghostty/src/
-Vendor/ghostty/GhosttyKit.xcframework/
-Vendor/ghostty/share/
-Vendor/ghostty/build.log
+# libghostty build (apps/macos: bun scripts/build-libghostty.ts)
+apps/macos/Vendor/ghostty/src/
+apps/macos/Vendor/ghostty/GhosttyKit.xcframework/
+apps/macos/Vendor/ghostty/share/
+apps/macos/Vendor/ghostty/build.log
 
-# Release output (bun scripts/release-package.ts)
+# Release output (apps/macos: bun scripts/release-package.ts)
 dist/
 
 # Website (apps/web, Bun workspaces + Turborepo)

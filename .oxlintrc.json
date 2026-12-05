@@ -76,14 +76,7 @@
     "builtin": true
   },
   "globals": {},
-  "ignorePatterns": [
-    "**/node_modules/**",
-    "**/skills/design-taste-frontend/**",
-    "Vendor/**",
-    ".build/**",
-    "App/**",
-    "scripts/**"
-  ],
+  "ignorePatterns": ["**/node_modules/**", "**/skills/design-taste-frontend/**", "apps/macos/**"],
   "overrides": [
     {
       "files": [".agents/**", ".config/scripts/**"],
