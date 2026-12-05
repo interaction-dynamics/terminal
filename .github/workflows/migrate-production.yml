@@ -28,11 +28,28 @@ jobs:
     timeout-minutes: 10
     environment: production-database
     steps:
+      # The website has no database until DATABASE_URL is set in the production-database
+      # environment (ADR 0052): skip with a warning instead of failing every push to master.
+      - name: Check the database URL 🔑
+        id: database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning title=No production database::DATABASE_URL is not set in the production-database environment, so no migration ran. Set it with: gh secret set DATABASE_URL --env production-database"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v6
+        if: steps.database.outputs.configured == 'true'
       - uses: oven-sh/setup-bun@v2
+        if: steps.database.outputs.configured == 'true'
       - name: Install root 🔧
+        if: steps.database.outputs.configured == 'true'
         run: bun install --ignore-scripts --frozen-lockfile
       - name: Migrate 🗄️
+        if: steps.database.outputs.configured == 'true'
         run: bun run db:migrate
         working-directory: ./infrastructure/adapters
         env:
