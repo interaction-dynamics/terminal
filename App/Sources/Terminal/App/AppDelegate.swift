@@ -116,7 +116,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Menu actions
 
     @objc func newWindow(_ sender: Any?) {
-        let wc = NormalWindowController(cwd: current?.content.active?.cwd)
+        openWindow(NormalWindowController(cwd: current?.content.active?.cwd))
+    }
+
+    /// Opens a tab moved out of another window (its ⋮ menu: Open in New Window),
+    /// offset from the window it came from.
+    func openWindow(with session: Session) {
+        let from = NSApp.keyWindow
+        let wc = NormalWindowController(session: session)
+        if let from, from.styleMask.contains(.titled), let w = wc.window {
+            w.setFrame(from.frame, display: false)
+            w.setFrameTopLeftPoint(NSPoint(x: from.frame.minX + 24, y: from.frame.maxY - 24))
+        }
+        openWindow(wc)
+    }
+
+    private func openWindow(_ wc: NormalWindowController) {
         wc.onClose = { [weak self] w in
             self?.windows.removeAll { $0 === w }
             self?.updateDockIcon()

@@ -12,7 +12,8 @@ final class NormalWindowController: NSWindowController, NSWindowDelegate, Termin
     let content = TerminalContentController(leadingInset: Theme.trafficLightsInset)
     var onClose: ((NormalWindowController) -> Void)?
 
-    init(cwd: String? = nil) {
+    /// A window with a new shell in `cwd`, or with `session` (a tab moved from another window).
+    init(cwd: String? = nil, session: Session? = nil) {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 960, height: 620),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -31,7 +32,7 @@ final class NormalWindowController: NSWindowController, NSWindowDelegate, Termin
         if window.frame.origin == .zero { window.center() }
         content.onEmpty = { [weak self] in self?.window?.close() }
         content.onTitleChange = { [weak window] t in window?.title = t }
-        content.newTab(cwd: cwd)
+        if let session { content.insert(session) } else { content.newTab(cwd: cwd) }
         positionTrafficLights()
     }
 

@@ -19,15 +19,15 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
     var settingsActive = false
     let popup = SuggestionPopup()
 
-    private(set) var sessions: [Session] = []
-    private(set) var activeIndex = 0
+    var sessions: [Session] = []
+    var activeIndex = 0
     var active: Session? { sessions.indices.contains(activeIndex) ? sessions[activeIndex] : nil }
     /// Shells plus the Settings tab when it is open.
     var tabCount: Int { sessions.count + (settingsOpen ? 1 : 0) }
     var onEmpty: (() -> Void)?
     var onTitleChange: ((String) -> Void)?
 
-    private var bells = Set<String>()
+    var bells = Set<String>()
     var historyCursor: Int?
     var historyDraft = ""
     var suggestGeneration = 0
@@ -65,6 +65,10 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
         sidebar.onSelect = { [weak self] i in self?.select(i) }
         sidebar.onClose = { [weak self] i in self?.closeTab(at: i) }
         sidebar.onNew = { [weak self] in self?.newTab() }
+        sidebar.onMenu = { [weak self] i, r in self?.showTabMenu(i, anchor: r, in: self?.sidebar) }
+        sidebar.onRename = { [weak self] i in self?.beginRename(i) }
+        tabBar.onMenu = { [weak self] i, r in self?.showTabMenu(i, anchor: r, in: self?.tabBar) }
+        tabBar.onRename = { [weak self] i in self?.beginRename(i) }
         menuButton.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Menu")
         menuButton.isBordered = false
         menuButton.imageScaling = .scaleProportionallyDown
@@ -90,10 +94,17 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
 
     func newTab(cwd: String? = nil) {
         let dir = cwd ?? active?.cwd
-        let session = Session(workingDirectory: dir, smartInput: ConfigStore.shared.config.smartInput)
+        insert(Session(workingDirectory: dir, smartInput: ConfigStore.shared.config.smartInput))
+    }
+
+    /// Adds a session (new, or moved from another window) after the active
+    /// tab, below the pinned ones, and shows it.
+    func insert(_ session: Session) {
         session.onChange = { [weak self] s in self?.sessionChanged(s) }
         session.onClose = { [weak self] s in self?.remove(s) }
-        sessions.insert(session, at: sessions.isEmpty ? 0 : activeIndex + 1)
+        let pinnedCount = sessions.filter(\.pinned).count
+        let at = sessions.isEmpty ? 0 : max(activeIndex + 1, session.pinned ? 0 : pinnedCount)
+        sessions.insert(session, at: min(at, sessions.count))
         select(sessions.firstIndex { $0 === session }!)
     }
 
@@ -105,7 +116,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
     }
 
     /// Puts shell `index` in the terminal area (behind Settings if that is showing).
-    private func attach(_ index: Int) {
+    func attach(_ index: Int) {
         if let current = active, current !== sessions[index] {
             current.draft = input.textView.string
             current.surface.view.removeFromSuperview()
@@ -149,7 +160,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
         remove(s)
     }
 
-    private func remove(_ session: Session) {
+    func remove(_ session: Session) {
         guard let i = sessions.firstIndex(where: { $0 === session }) else { return }
         session.surface.view.removeFromSuperview()
         sessions.remove(at: i)
@@ -177,7 +188,8 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
     /// Updates tab labels, the prompt line and which part has the keyboard.
     func refresh() {
         var items = sessions.enumerated().map { i, s in
-            TabBarView.Item(label: s.label, detail: s.displayDirectory, active: !settingsActive && i == activeIndex, bell: bells.contains(s.id))
+            TabBarView.Item(label: s.label, detail: s.displayDirectory, active: !settingsActive && i == activeIndex, bell: bells.contains(s.id),
+                           color: s.color?.color, pinned: s.pinned, hasMenu: true)
         }
         if settingsOpen {
             items.append(TabBarView.Item(label: "Settings", active: settingsActive, bell: false, symbol: "gearshape"))

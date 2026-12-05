@@ -33,6 +33,12 @@ final class Session: TerminalSurfaceDelegate {
     /// The shell reported the running command's exit code and duration.
     private var finishReported = false
     var draft = ""
+    /// Name the user gave the tab (Rename Tab…); nil follows the folder or command.
+    var customName: String?
+    /// Colour the user gave the tab, if any.
+    var color: TabColor?
+    /// Pinned tabs stay at the top of the list.
+    var pinned = false
     /// A command submitted before the first prompt: runs as soon as it appears.
     private(set) var pendingCommand: String?
 
@@ -96,6 +102,7 @@ final class Session: TerminalSurfaceDelegate {
     /// Label for the tab: the running command, else the folder name
     /// ("Home" for ~, so a tab never reads as a lone "~").
     var label: String {
+        if let customName { return customName }
         if state == .running, runningRevealed, let cmd = runningCommand { return cmd }
         if !title.isEmpty, state == .noIntegration { return title }
         return cwd == NSHomeDirectory() ? "Home" : (cwd as NSString).lastPathComponent

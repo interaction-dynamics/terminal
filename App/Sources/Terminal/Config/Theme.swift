@@ -28,6 +28,10 @@ struct Theme {
     static let sidebarCardHeight: CGFloat = 44
     static let sidebarRowHeight: CGFloat = 30
     static let sidebarMargin: CGFloat = 8
+    /// The close and ⋮ (tab menu) buttons, top-right of a tab.
+    static let tabControlSize: CGFloat = 18
+    /// Width of the colour strip on a coloured tab.
+    static let tabColorStrip: CGFloat = 3
     static let gearSize: CGFloat = 26
 
     static var current = Theme.make()
