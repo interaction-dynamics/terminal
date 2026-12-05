@@ -9,7 +9,7 @@ const themes = {
     bg: '#0e0e0e',
     sidebar: '#141414',
     text: '#d4d4d4',
-    dim: '#8a8a8a',
+    dim: '#949494',
     green: '#4eba65',
     border: '#2c2c2c',
   },

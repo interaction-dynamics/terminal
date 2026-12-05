@@ -68,14 +68,15 @@
   --brand: oklch(0.83 0.12 175);
 
   /* Zeph's default `midnight` theme (apps/macos/specs/02-look.md), for the app pictures.
-     The dim grey is a touch lighter than the app's so small text keeps a 4.5:1 contrast. */
+     The dim grey is lighter than the app's so small text keeps a 4.5:1 contrast,
+     with margin, even on the selected tab's background. */
   --term-bg: #0e0e0e;
   --term-sidebar: #141414;
   --term-tab: #1e1e1e;
   --term-tab-border: #2c2c2c;
   --term-separator: #222222;
   --term-text: #d4d4d4;
-  --term-dim: #8a8a8a;
+  --term-dim: #949494;
   --term-green: #4eba65;
   --term-red: #e5534b;
   --term-yellow: #d9b44a;
