@@ -6,6 +6,6 @@ export const translationConfig: Config = {
     { label: 'Français', locale: 'fr' },
   ],
   defaultLocale: 'fr',
-  namespaces: ['common', 'admin', 'dashboard', 'pricing', 'email', 'footer', 'faq', 'landing'],
+  namespaces: ['common', 'pricing', 'footer', 'faq', 'landing'],
   defaultNamespace: 'common',
 };

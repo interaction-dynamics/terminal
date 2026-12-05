@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // See .docs/decisions/0030-detect-unused-code-with-knip.md.
-  // Plugins (next, playwright, vitest, drizzle, commitlint, lefthook, …) are
+  // Plugins (next, playwright, vitest, commitlint, lefthook, …) are
   // auto-enabled from each workspace's dependencies. Config paths are set
   // explicitly below so non-default locations are still picked up.
   "workspaces": {
@@ -42,9 +42,6 @@
     // Entry points come from the package.json `exports` map (the capability
     // folders), so every public adapter path is treated as used.
     "infrastructure/adapters": {
-      "drizzle": {
-        "config": ["drizzle.config.ts"],
-      },
       "vitest": {
         "config": ["vitest.config.ts"],
         "entry": ["src/**/*.test.{ts,tsx}"],
@@ -63,7 +60,6 @@
     "apps/web/src/components/ui/**": ["exports", "types"],
     // App-level adapter wrappers re-export the whole port so feature code
     // can use any of it without editing the wrapper (ADR 0020).
-    "apps/web/src/adapters/authentication/index.tsx": ["exports"],
     "apps/web/src/adapters/email/index.ts": ["exports", "types"],
     // Client counterpart of the server `formatDatetime` helper; kept so the
     // boilerplate offers both halves of the API.

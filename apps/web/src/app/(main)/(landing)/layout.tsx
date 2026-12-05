@@ -48,17 +48,6 @@ async function Header() {
             GitHub
           </a>
         </Button>
-        {/* <SignedOut>
-          <SignInButton
-            size="sm"
-            variant="outline"
-            forceRedirectUrl="/dashboard"
-          />
-          <SignUpButton size="sm" forceRedirectUrl="/dashboard" />
-        </SignedOut>
-        <SignedIn>
-          <UserButton />
-        </SignedIn> */}
       </div>
     </header>
   );

@@ -19,7 +19,7 @@ The rules below apply to the website only. The website is a Bun workspaces + Tur
 
 - `.docs/architecture/overview.md` — system shape and where new code belongs. Read it before any significant change.
 - `.agents/rules/` — project rules (architecture, Next.js, UI, commits, decision records, feature specs, feature layout). Follow every rule that applies to your change. Claude Code loads them automatically through `.claude/rules`; other agents must read them.
-- `.agents/skills/` — step-by-step skills for recurring tasks (adapters, Drizzle schema changes, commits and PRs, client changelogs, rebranding a project created from this boilerplate, frontend design with tasteskill (`design-taste-frontend`, ADR 0050), and the features-cli skills for creating, moving, documenting and validating features).
+- `.agents/skills/` — step-by-step skills for recurring tasks (adapters, commits and PRs, client changelogs, rebranding a project created from this boilerplate, frontend design with tasteskill (`design-taste-frontend`, ADR 0050), and the features-cli skills for creating, moving, documenting and validating features).
 - `.docs/decisions/` — MADR decision records. Record every new technical choice there, using the next free number.
 - `specs/` — Spec Kit feature specs. Store every behaviour asked for in a prompt there before writing the code (`.agents/rules/feature-specs.md`).
 
@@ -54,7 +54,6 @@ Run from the repository root:
 | `bun run test:ci`                  | Run unit tests once (`bun run test` watches; plain `bun test` runs Bun's own runner, not these suites) |
 | `bun run build`                    | Build every workspace                                                                                  |
 | `bun run check-adr-numbers`        | Fail on duplicate decision record numbers                                                              |
-| `bun run check-auth-schema`        | Fail when the Drizzle auth tables cannot hold what Better Auth writes (no database needed)             |
 | `bun run check-spec-numbers`       | Fail on duplicate feature spec numbers in `specs/`                                                     |
 | `bun run check-features`           | Validate the feature folders of `apps/web/src` with features-cli (duplicate names, broken records)     |
 | `bunx features serve apps/web/src` | Browse the features, owners, specs and decisions in a local dashboard                                  |

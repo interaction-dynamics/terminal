@@ -4,7 +4,6 @@ import { getCurrentYear } from '@/lib/current-date';
 import { getSocialIcon } from '@/lib/get-social-icon';
 
 const siteMap = {
-  Checkout: '/checkout',
   Faq: '/faq',
   Blog: '/blog',
   Legal: '/legal',

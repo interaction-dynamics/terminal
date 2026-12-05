@@ -27,9 +27,7 @@ Capabilities in `infrastructure/adapters/src`
 (imported as `@ship-it/adapters/<capability>`):
 
 - `analytics`
-- `authentication`
 - `content-management`
-- `database`
 - `dev-tools`
 - `email`
 - `experimentation`

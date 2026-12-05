@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   transpilePackages: ['@ship-it/adapters'],
   experimental: {
-    authInterrupts: true,
     serverActions: {
       bodySizeLimit: '50mb',
     },

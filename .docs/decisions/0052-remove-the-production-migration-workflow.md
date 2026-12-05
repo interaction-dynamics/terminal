@@ -23,7 +23,7 @@ Chosen option: "Remove the workflow", because Thibault decided Zeph does not nee
 - `.github/workflows/migrate-production.yml` is deleted.
   Restore it from git history, with the setup described in ADR 0040 and ADR 0049, if the website ever needs a database.
 - This supersedes ADR 0040 for this project; ADR 0049 no longer applies while the workflow is gone.
-- The boilerplate's database adapter, migrations and the features that use them (sign-in, dashboard, admin, checkout) stay in the code for now; removing them is a separate change.
+- The boilerplate's database adapter, migrations and the features that use them (sign-in, dashboard, admin, checkout) were removed in a separate change ([ADR 0053](0053-remove-the-database-and-accounts.md)).
 
 Skipping with a warning was rejected because it keeps a workflow, an environment and documentation for a database that will not exist.
 Keeping the failure was rejected because a red run on every migration change trains people to ignore the check.
