@@ -18,13 +18,7 @@ type Check = { name: string; argv: string[]; env?: Record<string, string> };
 type CheckResult = { name: string; ok: boolean; output: string; seconds: number };
 
 // Root scripts added by other tooling; run them when present, skip otherwise.
-const OPTIONAL_ROOT_SCRIPTS = [
-  'check-adr-numbers',
-  'check-auth-schema',
-  'check-features',
-  'lint:boundaries',
-  'knip',
-];
+const OPTIONAL_ROOT_SCRIPTS = ['check-adr-numbers', 'check-features', 'lint:boundaries', 'knip'];
 // Base branches tried, in order, when origin/HEAD is not set.
 const BASE_CANDIDATES = ['origin/master', 'origin/main', 'master', 'main'];
 // Failure output budget: errors usually sit at the end, so keep more tail.

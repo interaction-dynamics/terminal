@@ -28,12 +28,8 @@ const CAPABILITY_ENTRY_POINTS = [
 const VENDOR_SDKS = [
   { sdk: '@next/third-parties', vendors: ['analytics/google'] },
   { sdk: '@vercel/analytics', vendors: ['analytics/vercel'] },
-  { sdk: 'better-auth', vendors: ['authentication/better-auth'] },
   { sdk: '@next/mdx', vendors: ['content-management/markdown'] },
   { sdk: '@mdx-js/[^/]+', vendors: ['content-management/markdown'] },
-  { sdk: 'drizzle-orm', vendors: ['database/drizzle'] },
-  { sdk: 'drizzle-kit', vendors: ['database/drizzle'] },
-  { sdk: '@neondatabase/serverless', vendors: ['database/drizzle'] },
   { sdk: '@vercel/toolbar', vendors: ['dev-tools/vercel-toolbar'] },
   { sdk: 'mailgun\\.js', vendors: ['email/mailgun'] },
   { sdk: 'form-data', vendors: ['email/mailgun'] },
@@ -45,9 +41,6 @@ const VENDOR_SDKS = [
   { sdk: 'stripe', vendors: ['payment/stripe'] },
 ];
 
-// Tooling config files that legitimately load a vendor CLI outside src/.
-const VENDOR_TOOLING = ['^infrastructure/adapters/drizzle\\.config\\.ts$'];
-
 const vendorSdkRules = VENDOR_SDKS.map(({ sdk, vendors }) => ({
   name: `vendor-sdk-confined:${sdk.replaceAll('\\', '')}`,
   severity: 'error',
@@ -56,7 +49,7 @@ const vendorSdkRules = VENDOR_SDKS.map(({ sdk, vendors }) => ({
     `${vendors.map((v) => `infrastructure/adapters/src/${v}/`).join(' or ')}. ` +
     'Everything else goes through the capability port (@ship-it/adapters/<capability>).',
   from: {
-    pathNot: [...vendors.map((v) => `${ADAPTERS}${v}/`), ...VENDOR_TOOLING],
+    pathNot: vendors.map((v) => `${ADAPTERS}${v}/`),
   },
   // Matches the resolved node_modules path, or the bare specifier when the package
   // is not even installed in the importing workspace.
@@ -71,7 +64,7 @@ module.exports = {
       severity: 'error',
       comment:
         'App code must import @ship-it/adapters/<capability> (or a documented entry point such as ' +
-        'monitoring/client), never a vendor subfolder such as authentication/better-auth. ' +
+        'monitoring/client), never a vendor subfolder such as email/resend. ' +
         'If the app needs something only one vendor provides, expose it on the capability port.',
       from: { path: '^apps/' },
       to: { path: ADAPTERS, pathNot: CAPABILITY_ENTRY_POINTS },
@@ -92,14 +85,13 @@ module.exports = {
       name: 'entities-stay-pure',
       severity: 'error',
       comment:
-        'Domain entities are the source of truth: they must not depend on the app, adapters or ' +
-        'the ORM. Persistence mirrors the entity, not the other way round.',
+        'Domain entities are the source of truth: they must not depend on the app or the adapters.',
       from: { path: '^domain/entities/' },
       to: {
         path: [
           '^(apps|infrastructure)/',
-          '(^|/)node_modules/(drizzle-[^/]+|@ship-it/adapters)/',
-          '^(drizzle-[^/]+|@ship-it/adapters)(/|$)',
+          '(^|/)node_modules/@ship-it/adapters/',
+          '^@ship-it/adapters(/|$)',
         ],
       },
     },

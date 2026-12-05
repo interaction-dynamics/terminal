@@ -16,7 +16,7 @@ zeph/
 ├── apps/web/           # Next.js web application
 ├── config/typescript/  # Shared TypeScript configuration
 ├── domain/entities/    # Domain models (shared across apps)
-├── infrastructure/     # Vendor adapters, including the database (Drizzle / PostgreSQL)
+├── infrastructure/     # Vendor adapters (no database: ADR 0053)
 └── .docs/              # Architecture notes and decision records
 ```
 
@@ -68,9 +68,7 @@ Adapters live in `infrastructure/adapters/src/` (the `@ship-it/adapters` package
 | Capability           | Typical responsibility                | Location                  |
 | -------------------- | ------------------------------------- | ------------------------- |
 | `analytics`          | Page-view and event tracking          | `infrastructure/adapters` |
-| `authentication`     | Sign-in, session management           | `infrastructure/adapters` |
 | `content-management` | Fetching and rendering CMS content    | `infrastructure/adapters` |
-| `database`           | Drizzle schema and client             | `infrastructure/adapters` |
 | `dev-tools`          | Development-only helpers              | `infrastructure/adapters` |
 | `email`              | Transactional email delivery          | `infrastructure/adapters` |
 | `experimentation`    | A/B tests and feature flags           | `infrastructure/adapters` |
@@ -79,9 +77,7 @@ Adapters live in `infrastructure/adapters/src/` (the `@ship-it/adapters` package
 | `payment`            | Checkout and subscription management  | `infrastructure/adapters` |
 | `translation`        | i18n message loading and formatting   | `apps/web/src/adapters`   |
 
-`apps/web/src/adapters/` also has `authentication` and `experimentation` folders.
-`authentication` is a thin wrapper over `@ship-it/adapters/authentication` that binds app-specific config (`protectedRoutes`, `BaseLoginForm`).
-`experimentation` holds a React `ExperimentationProvider`, separate from the flag adapters.
+`apps/web/src/adapters/` also has an `experimentation` folder, which holds a React `ExperimentationProvider`, separate from the flag adapters.
 A capability that needs no app-specific config, such as `email`, has no wrapper: import it from `@ship-it/adapters/<capability>` directly (see ADR 0037).
 
 A new capability goes in `infrastructure/adapters/src/`.
@@ -107,7 +103,7 @@ A new vendor goes next to the other vendors of its capability, so they keep shar
 
 Entities are the source of truth.
 They live in `domain/entities/src/` (the `@ship-it/entities` package) as plain TypeScript types validated with
-**Zod** — no ORM imports, no framework dependencies:
+**Zod** — no vendor imports, no framework dependencies:
 
 ```ts
 // domain/entities/src/post.ts
@@ -120,10 +116,9 @@ export const Post = z.object({
 export type Post = z.infer<typeof Post>;
 ```
 
-The database schema in `infrastructure/adapters/src/database/drizzle/schema.ts`
-mirrors the entity; the entity is never derived from the schema.
-When a field changes, update the entity first, then the schema, then regenerate
-the migration with `bun run db:generate`.
+Adapters map vendor data to the entity; the entity is never derived from a vendor shape.
+The website stores no data: there is no database and no user accounts
+([ADR 0053](../decisions/0053-remove-the-database-and-accounts.md)).
 
 ---
 
@@ -138,7 +133,7 @@ apps/web/src/
 │   ├── pricing/
 │   └── …
 ├── features/            # Features used by several routes, composition pages, layouts or adapters
-├── adapters/            # `translation`, `authentication` wrapper, `experimentation` (see above)
+├── adapters/            # `translation`, `experimentation` (see above)
 ├── components/          # UI shared by several features
 │   └── ui/              # shadcn/ui primitives
 ├── lib/                 # Utilities and helpers shared by several features
@@ -154,10 +149,10 @@ Each feature owns one folder, with a `README.md` (owner, title and one-line
 description, read by features-cli) and its specs and decisions in `__docs__/`.
 A feature has one of two homes:
 
-| Home                                       | When                                                                         | Layout                                                                                     |
-| ------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Route folder with a `feature: true` README | The route segment (and its sub-routes) isolates the feature: admin, checkout | `page.tsx`, `actions.ts`, private `_components/`, `_use-cases/`, `__tests__/`, `__docs__/` |
-| `apps/web/src/features/<feature>/`         | Several routes, a composition page, a layout or an adapter use the feature   | `index.ts` (public API), private `components/`, `use-cases/`, `__tests__/`, `__docs__/`    |
+| Home                                       | When                                                                       | Layout                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Route folder with a `feature: true` README | The route segment (and its sub-routes) isolates the feature: blog          | `page.tsx`, `actions.ts`, private `_components/`, `_use-cases/`, `__tests__/`, `__docs__/` |
+| `apps/web/src/features/<feature>/`         | Several routes, a composition page, a layout or an adapter use the feature | `index.ts` (public API), private `components/`, `use-cases/`, `__tests__/`, `__docs__/`    |
 
 Composition pages that assemble several features, such as the landing page and
 layouts, are not features: they stay thin and render features and shared components.
@@ -168,10 +163,8 @@ validates the features.
 `bunx features serve apps/web/src` shows the features, owners, specs and decisions in a
 local dashboard.
 
-The boilerplate demonstrates both homes: `blog`, `checkout`, `email`,
-`notifications` and `admin` are route features, while `login` (rendered by the
-authentication adapter wrapper) and `pricing` (a landing section with its own
-route) live in `features/`.
+The site uses both homes: `blog` is a route feature, while `pricing` (a landing
+section with its own route) lives in `features/`.
 `.docs/specs/feature-breakdown-apps-web.md` records the breakdown.
 
 ### Server vs. client components

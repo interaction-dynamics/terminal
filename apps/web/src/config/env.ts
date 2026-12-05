@@ -1,8 +1,6 @@
 import { createEnv } from '@t3-oss/env-nextjs';
 import {
   analyticsEnv,
-  authenticationEnv,
-  databaseEnv,
   emailEnv,
   experimentationEnv,
   monitoringEnv,
@@ -24,8 +22,6 @@ import { z } from 'zod';
 export const env = createEnv({
   extends: [
     analyticsEnv(),
-    authenticationEnv(),
-    databaseEnv(),
     emailEnv(),
     experimentationEnv(),
     monitoringEnv(),

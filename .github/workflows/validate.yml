@@ -39,8 +39,6 @@ jobs:
         run: bun run lint:boundaries
       - name: Feature Folders 🗂️
         run: bun run check-features
-      - name: Auth Schema 🔐
-        run: bun run check-auth-schema
       - name: Unused Code 🧹
         run: bun run knip
         env:

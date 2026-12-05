@@ -5,7 +5,6 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { AnalyticsScript } from '@ship-it/adapters/analytics';
 import { DevToolbar } from '@ship-it/adapters/dev-tools';
-import { AuthenticationProvider } from '@/adapters/authentication';
 import { ExperimentationProvider } from '@/adapters/experimentation';
 import { WebVitals } from '@ship-it/adapters/monitoring/client';
 import { dir, getLocale, TranslationProvider } from '@/adapters/translation';
@@ -36,28 +35,26 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
   const shouldInjectToolbar = env.NODE_ENV === 'development';
 
   return (
-    <AuthenticationProvider>
-      <ExperimentationProvider>
-        <html lang={locale} dir={dir(locale)} suppressHydrationWarning>
-          <head>
-            <AnalyticsScript />
-          </head>
-          <body className={`${geistSans.variable} ${geistMono.variable} antialiased `}>
-            <WebVitals />
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <TranslationProvider defaultNamespace="common">
-                <div className="flex min-h-screen flex-col items-stretch">{children}</div>
-              </TranslationProvider>
-            </ThemeProvider>
-            {shouldInjectToolbar && <DevToolbar />}
-          </body>
-        </html>
-      </ExperimentationProvider>
-    </AuthenticationProvider>
+    <ExperimentationProvider>
+      <html lang={locale} dir={dir(locale)} suppressHydrationWarning>
+        <head>
+          <AnalyticsScript />
+        </head>
+        <body className={`${geistSans.variable} ${geistMono.variable} antialiased `}>
+          <WebVitals />
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <TranslationProvider defaultNamespace="common">
+              <div className="flex min-h-screen flex-col items-stretch">{children}</div>
+            </TranslationProvider>
+          </ThemeProvider>
+          {shouldInjectToolbar && <DevToolbar />}
+        </body>
+      </html>
+    </ExperimentationProvider>
   );
 }

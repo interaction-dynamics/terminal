@@ -5,6 +5,9 @@ date: 2026-11-20
 
 # Feature breakdown of `apps/web/src`
 
+> **Update 2026-12-05:** the Login, Notifications, Email, Checkout and User administration features below were removed with the database and accounts ([ADR 0053](../decisions/0053-remove-the-database-and-accounts.md)).
+> This record keeps the original breakdown.
+
 ## Context
 
 `apps/web` is the Next.js App Router app of the boilerplate.

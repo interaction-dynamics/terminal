@@ -5,11 +5,10 @@ Why these servers were chosen is recorded in [ADR 0028](../decisions/0028-add-pr
 
 ## Servers
 
-| Server          | Package / endpoint                         | Use it to                                                          | Needs                               |
-| --------------- | ------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------- |
-| `next-devtools` | `next-devtools-mcp@0.4.0` (stdio)          | Read build and runtime errors, logs, routes and Server Actions     | A running `bun run web` dev server  |
-| `playwright`    | `@playwright/mcp@0.0.84` (stdio, headless) | Drive a real browser against the app, read accessibility snapshots | Google Chrome installed             |
-| `neon-readonly` | `https://mcp.neon.tech/mcp?readonly=true`  | Inspect the Neon database schema and run `SELECT` queries          | A Neon account (OAuth on first use) |
+| Server          | Package / endpoint                         | Use it to                                                          | Needs                              |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------- |
+| `next-devtools` | `next-devtools-mcp@0.4.0` (stdio)          | Read build and runtime errors, logs, routes and Server Actions     | A running `bun run web` dev server |
+| `playwright`    | `@playwright/mcp@0.0.84` (stdio, headless) | Drive a real browser against the app, read accessibility snapshots | Google Chrome installed            |
 
 No environment variable or secret is needed for the committed configuration.
 
@@ -36,18 +35,6 @@ The server runs headless and `--isolated` (a fresh in-memory profile per session
 It writes snapshots and console logs to `.playwright-mcp/`, which is gitignored.
 It uses the Google Chrome channel by default; if Chrome is missing, install it with `cd apps/web && bunx playwright install chrome`.
 
-### `neon-readonly`
-
-The app's database is Neon (`infrastructure/adapters/src/database/drizzle/db.ts` uses the `neon-http` driver), so the database server is Neon's hosted MCP server.
-`?readonly=true` limits it to read tools: `run_sql` for `SELECT`, `describe_table_schema`, `get_database_tables`, `explain_sql_statement` and the like.
-Branch, migration, role and project changes are not exposed.
-
-On first use, authenticate from your client (`/mcp` in Claude Code) and pick the read-only scope on Neon's consent page.
-Schema changes still go through Drizzle: edit the entity and schema, then `cd infrastructure/adapters && bun run db:generate` (see `.agents/rules/domain-entities.md`).
-
-Do not point it at a production project.
-Use a development branch, or scope the server to one project as shown below.
-
 ## Approve the servers
 
 Claude Code asks before it starts servers from a committed `.mcp.json`.
@@ -60,19 +47,11 @@ To check they start:
 claude mcp list
 ```
 
-`next-devtools` and `playwright` should report `✔ Connected`; `neon-readonly` reports `! Needs authentication` until you sign in.
+`next-devtools` and `playwright` should report `✔ Connected`.
 
 ## Override locally
 
 Keep personal changes out of `.mcp.json`; add a local-scope server with the same name, which wins over the project one.
-
-Scope Neon to a single project and authenticate with an API key instead of OAuth:
-
-```bash
-claude mcp add --scope local --transport http neon-readonly \
-  "https://mcp.neon.tech/mcp?readonly=true&projectId=<your-project-id>" \
-  --header "Authorization: Bearer $NEON_API_KEY"
-```
 
 Watch the browser instead of running headless:
 
@@ -83,12 +62,11 @@ claude mcp add --scope local playwright -- npx -y @playwright/mcp@0.0.84 --isola
 ## Other agents
 
 Cursor reads `.cursor/mcp.json` and Codex reads its own `config.toml`; neither reads `.mcp.json`.
-Copy the three entries into your client's config, or register them with the client's CLI, for example for Codex:
+Copy the two entries into your client's config, or register them with the client's CLI, for example for Codex:
 
 ```bash
 codex mcp add next-devtools -- npx -y next-devtools-mcp@0.4.0
 codex mcp add playwright -- npx -y @playwright/mcp@0.0.84 --isolated --headless
-codex mcp add neon-readonly --url "https://mcp.neon.tech/mcp?readonly=true"
 ```
 
 ## Upgrade a server

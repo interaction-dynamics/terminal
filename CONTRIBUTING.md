@@ -119,10 +119,6 @@ You can also pick a component from one of these libraries:
 - [aceternity](https://ui.aceternity.com/)
 - [ever-ui](https://www.ever-ui.com/)
 
-## Payments
-
-If you want to test the payment in the `/checkout` page, you can use these [card numbers](https://docs.stripe.com/testing#cards).
-
 ## Versioning
 
 This project use [standard-version](https://github.com/conventional-changelog/standard-version) to handle versioning
