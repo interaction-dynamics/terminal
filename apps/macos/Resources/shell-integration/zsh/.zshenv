@@ -5,6 +5,8 @@
 #   precmd  -> OSC 133;D;<exit> (command finished) and OSC 7 (folder),
 #              which also tells the app a prompt is ready
 #   preexec -> OSC 133;C (command started)
+#   prompt  -> OSC 133;A / 133;B around the shell's own prompt (smart input
+#              off), so a resize redraws it instead of duplicating it
 #
 # With TERMINAL_SMART_INPUT=1 the shell's own prompt is emptied: the app draws
 # its own prompt line and input box. The terminal cursor is hidden at the
@@ -96,8 +98,36 @@ fi
             zle _terminal_orig_accept_line
         }
 
+        # Prompt marks (smart input off): OSC 133;A where the shell's prompt
+        # starts, OSC 133;B where the typed command starts. On a resize,
+        # libghostty erases a marked prompt before reflowing and lets zsh draw
+        # it again; unmarked, the reflowed old prompt stays on screen and the
+        # redrawn one lands next to it. A new tab always resizes once (its
+        # shell starts before the view has its real size).
+        # Marks inside PS1 are written again on every redraw; when another
+        # precmd hook still runs after ours (first prompt), it could replace
+        # PS1, so the start mark is printed directly instead.
+        _terminal_mark_prompt() {
+            builtin local last=$1
+            if (( ! last )) || [[ ! -o prompt_percent ]]; then
+                builtin zle || builtin printf '\e]133;A\a'
+                return
+            fi
+            # Start again from the unmarked prompt unless a theme changed it.
+            if [[ -n ${_terminal_plain_ps1+X} && $PS1 == "$_terminal_marked_ps1" ]]; then
+                PS1=$_terminal_plain_ps1
+            fi
+            _terminal_plain_ps1=$PS1
+            # A trailing lone % would eat the { of the end mark.
+            [[ $PS1 == *[^%]% || $PS1 == % ]] && PS1+=%
+            PS1=$'%{\e]133;A\a%}'$PS1$'%{\e]133;B\a%}'
+            _terminal_marked_ps1=$PS1
+        }
+
         _terminal_precmd() {
             builtin local exit_status=$? ran=$_terminal_running
+            builtin local last=0
+            [[ ${precmd_functions[-1]} == _terminal_precmd ]] && last=1
             if (( _terminal_running )); then
                 builtin printf '\e]133;D;%s\a' "$exit_status"
                 _terminal_running=0
@@ -120,10 +150,16 @@ fi
                 PROMPT='' RPROMPT='' PS2=''
                 (( ran )) && _terminal_block_end $exit_status
                 builtin printf '\e[?25l'
+            else
+                _terminal_mark_prompt $last
             fi
         }
 
         _terminal_preexec() {
+            # Other preexec hooks and the command see the unmarked prompt.
+            if [[ -n ${_terminal_plain_ps1+X} && $PS1 == "$_terminal_marked_ps1" ]]; then
+                PS1=$_terminal_plain_ps1
+            fi
             _terminal_running=1
             _terminal_started=$EPOCHREALTIME
             # The program gets the terminal: show the cursor again.

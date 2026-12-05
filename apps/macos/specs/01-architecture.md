@@ -69,6 +69,11 @@ not inside it.
   `localhost` because libghostty only accepts a local host), `preexec` emits
   OSC 133;C. OSC 7 at each prompt is how the app knows the prompt is ready.
   With the smart input on, the shell's own prompt is emptied.
+  With it off, the prompt is wrapped in OSC 133;A (prompt start) and 133;B
+  (input start), so on a resize libghostty erases it before reflowing and
+  zsh draws it once, instead of leaving the reflowed old copy beside the
+  new one. Every new tab resizes once: libghostty starts the shell at a
+  placeholder size, before the view has its real one.
 - **zsh first** (the macOS default), then fish and bash.
 
 ## Threads
