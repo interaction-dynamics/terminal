@@ -171,7 +171,7 @@ module.exports = {
     moduleSystems: ['es6', 'cjs'],
     doNotFollow: { path: '(^|/)node_modules/' },
     exclude: {
-      path: '(^|/)(\\.next|\\.turbo|coverage|test-results|playwright-report)/',
+      path: ['(^|/)(\\.next|\\.turbo|coverage|test-results|playwright-report)/', '^apps/macos/'],
     },
     tsConfig: { fileName: 'apps/web/tsconfig.json' },
     enhancedResolveOptions: {

@@ -1,14 +1,19 @@
 # Zeph
 
-A fast, light terminal for macOS. This repository holds the app and its website.
+A fast, light terminal for macOS. This monorepo holds two projects, both in `apps/`:
 
-- `App/`, `Package.swift`, `scripts/` and the numbered files in `specs/` — the macOS app (Swift, AppKit, libghostty). Its rules are in `CLAUDE.md` under "The macOS app"; read `specs/README.md` first. The rules below apply to the website only.
-- Everything else — the website: a Bun workspaces + Turborepo monorepo built on the Ship it boilerplate.
+| Project     | Folder       | Stack                     | Rules                                                           |
+| ----------- | ------------ | ------------------------- | --------------------------------------------------------------- |
+| The app     | `apps/macos` | Swift, AppKit, libghostty | `apps/macos/CLAUDE.md`; read `apps/macos/specs/README.md` first |
+| The website | `apps/web`   | Next.js, Bun, Turborepo   | this file and `apps/web/AGENTS.md`                              |
+
+The rules below apply to the website only. The website is a Bun workspaces + Turborepo monorepo built on the Ship it boilerplate; `apps/macos` is not a Bun workspace (it has no `package.json`).
 
 - `apps/web` — Next.js App Router application (has its own `AGENTS.md`).
 - `infrastructure/adapters` — vendor adapters behind ports, imported as `@ship-it/adapters/<capability>`.
 - `domain/entities` — domain entities validated with Zod, imported as `@ship-it/entities`.
 - `config/typescript` — shared TypeScript configuration.
+- `specs/` — the website's feature specs (the app's specs are in `apps/macos/specs`).
 
 ## Read first
 

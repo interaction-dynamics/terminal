@@ -55,7 +55,7 @@
   },
   // Vendored third-party agent skill (tasteskill); its scripts are run by
   // agents with `node`, never imported. See ADR 0050.
-  "ignore": [".agents/skills/design-taste-frontend/**", "scripts/**"],
+  "ignore": [".agents/skills/design-taste-frontend/**", "apps/macos/**"],
   "ignoreIssues": {
     // shadcn/ui primitives are vendored upstream code (regenerated with the
     // shadcn CLI); keep their full export surface even when the app only

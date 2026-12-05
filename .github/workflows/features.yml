@@ -1,6 +1,6 @@
 name: Features
 
-# Checks the feature folders (specs/12-feature-breakdown.md) with features-cli:
+# Checks the macOS app's feature folders (apps/macos/specs/12-feature-breakdown.md) with features-cli:
 # duplicate names, missing owners, broken specs and decision records.
 on:
   pull_request:
@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - name: features check
-        run: npx --yes features-cli@0.15.0 check App/Sources/Terminal
+        run: npx --yes features-cli@0.15.0 check apps/macos/Sources/Terminal
