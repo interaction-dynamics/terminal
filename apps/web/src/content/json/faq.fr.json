@@ -1,0 +1,40 @@
+{
+  "faq": [
+    {
+      "question": "Zeph est-il gratuit ?",
+      "answer": "Oui. Zeph est gratuit et open source, sous licence MIT. Pas de compte, pas de période d'essai, rien à débloquer."
+    },
+    {
+      "question": "Sur quels Mac fonctionne-t-il ?",
+      "answer": "Sur tout Mac sous macOS 14 Sonoma ou plus récent. Zeph est une app Mac uniquement : il n'existe pas de version Linux ou Windows."
+    },
+    {
+      "question": "Quelle différence avec Ghostty ?",
+      "answer": "Zeph utilise libghostty, le cœur de Ghostty, pour tout ce qu'un terminal doit bien faire : séquences d'échappement, état de l'écran et rendu GPU avec Metal. Par-dessus, Zeph ajoute une barre latérale d'onglets, une ligne de commande modifiable à la souris, une autocomplétion apprise de votre historique et une fenêtre à raccourci global."
+    },
+    {
+      "question": "macOS dit que Zeph ne peut pas être ouvert. Que faire ?",
+      "answer": "Les versions ne sont pas encore notariées, donc le premier lancement demande une étape de plus : faites un clic droit sur Zeph dans Applications et choisissez Ouvrir, ou cliquez sur Ouvrir quand même dans Réglages Système › Confidentialité et sécurité. Ensuite, il s'ouvre normalement."
+    },
+    {
+      "question": "Zeph envoie-t-il des données ?",
+      "answer": "Non. Pas de compte, pas de télémétrie, pas de synchronisation cloud, et votre historique de commandes reste sur votre Mac. Le seul appel réseau vérifie s'il existe une nouvelle version sur GitHub, au lancement puis une fois par jour."
+    },
+    {
+      "question": "Y a-t-il des fonctions d'IA ?",
+      "answer": "Non, pas par défaut. Laisser de côté l'IA, la connexion et le cloud, c'est ce qui garde Zeph rapide. Votre agent de code préféré s'y lance comme n'importe quelle commande."
+    },
+    {
+      "question": "Quels shells sont pris en charge ?",
+      "answer": "zsh, bash, fish ou tout autre shell installé sur votre Mac. La saisie intelligente et les en-têtes de commande demandent zsh pour l'instant ; les autres shells fonctionnent comme un terminal classique."
+    },
+    {
+      "question": "Comment ouvrir la fenêtre à raccourci ?",
+      "answer": "Appuyez sur ⌘⇧\\ depuis n'importe quelle app. Appuyez de nouveau, ou cliquez sur une autre app, pour la masquer. Le raccourci et le masquage au clic se règlent dans les Réglages."
+    },
+    {
+      "question": "Comment fonctionnent les mises à jour ?",
+      "answer": "Quand une nouvelle version sort, une bannière s'affiche en haut de la fenêtre. Cliquez sur Installer et relancer et Zeph se met à jour ; rien n'est installé sans votre clic."
+    }
+  ]
+}

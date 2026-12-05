@@ -1,15 +1,17 @@
-# Rules for working on the terminal app
+@AGENTS.md
+
+# The macOS app (`App/`, `Package.swift`, `scripts/`)
 
 Read `specs/README.md` and the other files in `specs/` before changing
 anything. The specs are the source of truth; update them when a decision
 changes.
 
-## The four must-haves
+### The four must-haves
 
 Speed, the look, the hotkey window, the smart input (mouse editing +
 autocompletion). Every change serves one of them.
 
-## The lean rule
+### The lean rule
 
 - Don't add anything on the non-goals list in `specs/README.md` (AI by
   default, accounts, sync, telemetry, blocks, plugins, settings window) without
@@ -21,14 +23,14 @@ autocompletion). Every change serves one of them.
 - Every feature is checked against `specs/06-performance.md` before it ships.
   If typing gets slower, it doesn't ship.
 
-## Engine
+### Engine
 
 - Never modify libghostty. Use it through the `TerminalSurface` protocol only;
   no other file imports its C API.
 - libghostty is pinned. Upgrade it on purpose, in its own commit, after
   re-running the benchmarks.
 
-## Code
+### Code
 
 - Swift and AppKit for the app.
 - Tooling scripts in **TypeScript on Bun**. Don't write Python.

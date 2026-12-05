@@ -1,0 +1,40 @@
+{
+  "faq": [
+    {
+      "question": "Is Zeph free?",
+      "answer": "Yes. Zeph is free and open source under the MIT licence. There is no account, no trial and nothing to unlock."
+    },
+    {
+      "question": "Which Macs does it run on?",
+      "answer": "Any Mac running macOS 14 Sonoma or later. Zeph is a Mac app only: there is no Linux or Windows version."
+    },
+    {
+      "question": "How is it different from Ghostty?",
+      "answer": "Zeph uses libghostty, Ghostty's core, for everything a terminal has to get right: escape codes, screen state and GPU rendering on Metal. On top of it, Zeph adds a tab sidebar, a command line you can edit with the mouse, autocompletion learned from your history and a hotkey window."
+    },
+    {
+      "question": "macOS says Zeph can't be opened. What do I do?",
+      "answer": "Builds are not notarised yet, so the first launch needs one extra step: right-click Zeph in Applications and choose Open, or click Open Anyway in System Settings › Privacy & Security. After that it opens normally."
+    },
+    {
+      "question": "Does Zeph send any data?",
+      "answer": "No. There is no account, no telemetry and no cloud sync, and your command history stays on your Mac. The only network call is a check for a new version on GitHub, at launch and once a day."
+    },
+    {
+      "question": "Does it have AI features?",
+      "answer": "No, not by default. Leaving out AI, sign-in and cloud features is what keeps Zeph fast. Your favourite coding agent runs in it like any other command."
+    },
+    {
+      "question": "Which shells does it support?",
+      "answer": "zsh, bash, fish or any other shell installed on your Mac. The smart input and the command headers need zsh for now; other shells work as a plain terminal."
+    },
+    {
+      "question": "How do I open the hotkey window?",
+      "answer": "Press ⌘⇧\\ from any app. Press it again, or click another app, to hide it. You can change the shortcut and turn off hiding on click in Settings."
+    },
+    {
+      "question": "How do updates work?",
+      "answer": "When a new version is out, a banner appears at the top of the window. Click Install and Relaunch and Zeph updates itself; nothing is installed without your click."
+    }
+  ]
+}

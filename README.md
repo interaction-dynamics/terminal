@@ -1,10 +1,15 @@
-# Terminal
+# Zeph
 
-A very fast, pretty macOS terminal (Swift + libghostty) with Warp's look and hotkey window.
+**What Warp should have been.**
+
+A fast, light terminal for macOS, built on Ghostty's engine.
+This repository holds the app (`App/`, Swift + libghostty) and its website (`apps/web`).
+
+## The app
 
 Start with the [specs](specs/README.md).
 
-## Build
+### Build
 
 Needs macOS 14+, Xcode with the Metal Toolchain, and [mise](https://mise.jdx.dev)
 (for the pinned Zig and Bun).
@@ -19,8 +24,88 @@ bun scripts/bundle.ts --open                   # builds build/Terminal.app and o
 `swift test` runs the logic tests (config, history ranking, completion).
 Launch with `TERMINAL_DEBUG=1` to print shell events to stderr.
 
-## Release
+### Release
 
 `git tag v0.2.0 && git push origin v0.2.0` builds and publishes a GitHub
 release; the app offers it to installed copies. One-time setup and details:
 [specs/10-updates.md](specs/10-updates.md).
+
+## The website
+
+Built on [Ship it](https://github.com/interaction-dynamics/ship-it), a boilerplate with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/).
+
+### Pull Boilerplate Updates
+
+```bash
+git remote add boilerplate git@github.com:interaction-dynamics/ship-it.git
+git pull boilerplate master --rebase
+```
+
+> You can also follow the steps in the [GETTING_STARTED.md](./GETTING_STARTED.md) for more customization.
+
+### Getting Started
+
+If you use [mise](https://mise.jdx.dev/), install the Bun and Node versions pinned in `mise.toml`:
+
+```bash
+mise trust
+mise install
+```
+
+Then, run the development server:
+
+```bash
+bun install
+
+bun dev
+```
+
+### Libraries
+
+This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+
+- React
+- [Next.js](https://nextjs.org/)
+- Tailwind
+- Typescript
+- Vitest
+- React Testing Library
+- Oxlint
+- Oxfmt
+- Playwright (including accessibility tests)
+- Commitlint
+- Github Actions
+- Dark mode
+- Custom Translation system
+- Lefthook
+- [shadcn/ui](https://ui.shadcn.com/)
+- Stripe
+- Google Analytics
+- Hotjar
+- Markdown support
+- [Mailgun](https://www.mailgun.com/) OR [Resend](https://resend.com) with [React.Email](https://react.email)
+- [Better Auth](https://www.better-auth.com)
+- Custom Error pages
+- Localized date and time formatting
+- Dark mode toggle
+- Language selector
+- PostHog OR Vercel flags OR Statsig
+
+### AI Agent Support
+
+This project ships with pre-configured rules and skills for AI coding assistants (Claude Code, Cursor, etc.).
+
+- **`.agents/rules/`** — coding conventions the agent must follow (commits, architecture, Next.js, UI, etc.)
+- **`.agents/skills/`** — step-by-step procedures the agent can invoke (`drizzle-schema-change`, `hexagonal-adapters`, `conventional-commit-pr`, `rebrand-project`, `client-changelog`, `design-taste-frontend`)
+- **`.agents/hooks/`** — pre-push checks (format, lint, commitlint, and build, type check and unit tests for affected packages) run in parallel before every `git push`
+- **`.claude/`** — Claude Code session configuration (permissions, hooks, launch targets)
+
+No extra setup required — the rules and skills are picked up automatically when you open the project in a supported editor.
+
+### Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
+
+### License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
