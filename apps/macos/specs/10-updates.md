@@ -44,13 +44,17 @@ work-productivity repository".
   account needed, nothing expires.
 - Installed copies update themselves to it (updater on), so the installed app
   follows `master`.
-- Same right-click → Open (or `xattr`) on first launch.
+- Same first-launch step as any download (see Signing below).
 
 ## Signing
 
-- The app is **ad-hoc signed**, not notarised. The first download from GitHub
-  needs a right-click → Open (or `xattr -dr com.apple.quarantine
-  Zeph.app`). Updates installed by the app don't need that.
+- The app is **ad-hoc signed**, not notarised. On the first launch of a
+  download from GitHub, macOS says it "could not verify Zeph is free of
+  malware". The user clicks **Open Anyway** in System Settings › Privacy &
+  Security, or runs `xattr -dr com.apple.quarantine /Applications/Zeph.app`.
+  Right-click → Open no longer skips the check on macOS 15 and later, so the
+  release notes and the website don't suggest it (Thibault, 2026-12-05).
+  Updates installed by the app don't need any of this.
 - Every zip is signed with the Ed25519 key. The app installs nothing whose
   signature doesn't match the public key it ships with.
 - Developer ID signing and notarisation can be added later in the workflow.
