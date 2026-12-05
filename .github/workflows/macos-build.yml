@@ -32,17 +32,17 @@ jobs:
       run:
         working-directory: apps/macos
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Zig and Bun, pinned in mise.toml.
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
 
       - name: Metal Toolchain
         run: xcodebuild -downloadComponent MetalToolchain
 
       - name: Cache libghostty
         id: libghostty
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             apps/macos/Vendor/ghostty/GhosttyKit.xcframework
@@ -68,7 +68,7 @@ jobs:
           echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Upload the app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Terminal-${{ env.SHORT_SHA }}
           path: apps/macos/dist/Terminal-${{ env.SHORT_SHA }}.zip
