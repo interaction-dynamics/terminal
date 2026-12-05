@@ -22,6 +22,21 @@ than Sparkle.
 
 Builds are for Apple silicon (libghostty is built for the runner's arch).
 
+## Builds from master
+
+Asked by Thibault (2026-12-05): a build that can be downloaded after each
+build on master.
+
+- `.github/workflows/macos-build.yml` runs on every push to `master` that
+  changes `apps/macos` (or by hand from the Actions tab): it runs the tests,
+  builds the app with `bun scripts/bundle.ts` and uploads
+  `Terminal-<short sha>.zip` as an artifact of the run, kept 30 days.
+- Download it from Actions → macOS Build → the run → Artifacts (needs a
+  GitHub account with access to the repository).
+- These are development builds: version 0.1.0, ad-hoc signed, **updater
+  off**, so they never replace themselves with a release. Same right-click →
+  Open (or `xattr`) on first launch as releases.
+
 ## Signing
 
 - The app is **ad-hoc signed**, not notarised. The first download from GitHub
