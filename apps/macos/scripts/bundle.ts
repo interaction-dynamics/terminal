@@ -60,6 +60,8 @@ await cp(join(binDir, APP_NAME), join(contents, "MacOS", APP_NAME));
 await cp(join(ghosttyShare, "ghostty", "themes"), join(resources, "ghostty", "themes"), { recursive: true });
 await cp(join(ghosttyShare, "terminfo"), join(resources, "terminfo"), { recursive: true });
 await cp(join(root, "Resources", "shell-integration"), join(resources, "shell-integration"), { recursive: true });
+// App icon (Dock, Finder, About window). Rebuilt from AppIcon.svg by scripts/app-icon.ts.
+await cp(join(root, "Resources", "AppIcon.icns"), join(resources, "AppIcon.icns"));
 // Public key the updater checks release zips against (scripts/release-keys.ts).
 const updateKey = join(root, "Resources", "update-public-key.txt");
 if (existsSync(updateKey)) await cp(updateKey, join(resources, "update-public-key.txt"));
@@ -75,6 +77,7 @@ await writeFile(
   <key>CFBundleDisplayName</key><string>${APP_NAME}</string>
   <key>CFBundleExecutable</key><string>${APP_NAME}</string>
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>

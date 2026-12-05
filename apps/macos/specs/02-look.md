@@ -4,6 +4,14 @@ Goal: as pretty as Warp, as fast as Ghostty. Looks are a must-have: a plain,
 unstyled terminal is not acceptable. **Dark by default**, modelled on
 Thibault's current Warp setup.
 
+## App icon
+
+The Zeph mark, the same one as the website's: a dark rounded tile holding a
+light squircle with a `>` prompt and an underscore cursor that curls up like
+a wind line. It sits on Apple's macOS icon grid (with the system shadow) so it
+lines up with the other apps in the Dock, the app switcher, Finder and the
+About window.
+
 ## Layout (Warp-like)
 
 - **Vertical tab sidebar**, drawn by us (not native macOS tabs).

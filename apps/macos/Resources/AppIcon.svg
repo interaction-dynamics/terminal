@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The Zeph mark (Mix 01, same art as apps/web/src/app/icon.svg) on Apple's
+       macOS icon grid: an 824 px tile centred on a 1024 px canvas, with the
+       system drop shadow. Rebuild AppIcon.icns with `bun scripts/app-icon.ts`. -->
+  <defs>
+    <!-- Used inside the 100-unit tile below: 1.2 units ≈ 10 px. -->
+    <filter id="shadow" x="-0.2" y="-0.2" width="1.4" height="1.4">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <svg x="100" y="100" width="824" height="824" viewBox="0 0 100 100" overflow="visible">
+    <defs>
+      <linearGradient id="zeph-t" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#222225"/>
+        <stop offset="1" stop-color="#09090a"/>
+      </linearGradient>
+      <linearGradient id="zeph-g" gradientUnits="userSpaceOnUse" x1="21.25" y1="35.95" x2="78.75" y2="64.05">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="hsl(0 0% 52%)"/>
+      </linearGradient>
+      <mask id="zeph-m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200">
+        <rect x="-50" y="-50" width="200" height="200" fill="#fff"/>
+        <g fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="10">
+          <polyline points="31.5,40 44,50 31.5,60"/>
+          <path d="M 49 60 L 62 60 A 5.2 5.2 0 1 0 56.8 54.8"/>
+        </g>
+      </mask>
+    </defs>
+    <rect width="100" height="100" rx="22.5" fill="url(#zeph-t)" filter="url(#shadow)"/>
+    <rect x="0.25" y="0.25" width="99.5" height="99.5" rx="22.25" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="0.5"/>
+    <g mask="url(#zeph-m)">
+      <rect x="23" y="23" width="54" height="54" rx="12.96" fill="url(#zeph-g)"/>
+    </g>
+  </svg>
+</svg>
