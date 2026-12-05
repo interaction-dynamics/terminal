@@ -1,4 +1,4 @@
-// Builds the app and assembles build/Terminal.app.
+// Builds the app and assembles build/Zeph.app.
 //
 //   bun scripts/bundle.ts            # release build
 //   bun scripts/bundle.ts --debug    # debug build (faster to compile)
@@ -15,9 +15,9 @@ import { existsSync } from "node:fs";
 import { mkdir, rm, cp, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// App identity lives here (the name is still an open question, specs/08-open-questions.md).
-const APP_NAME = "Terminal";
-const BUNDLE_ID = "io.interaction-dynamics.terminal";
+// App identity lives here.
+const APP_NAME = "Zeph";
+const BUNDLE_ID = "io.interaction-dynamics.zeph";
 // major.minor of the releases too: the release workflow adds its run number as the patch
 // (.github/workflows/macos-release.yml). Bump it to start a new series.
 const DEV_VERSION = "0.1.0";
@@ -82,7 +82,7 @@ await writeFile(
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-  <key>TerminalReleaseBuild</key><${releaseVersion ? "true" : "false"}/>
+  <key>ZephReleaseBuild</key><${releaseVersion ? "true" : "false"}/>
 </dict>
 </plist>
 `,

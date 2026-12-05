@@ -6,7 +6,8 @@
    (Starship, Powerlevel10k…). Could become a config option later.
 2. **Which shell?** zsh is assumed (macOS default). If it's fish, fish 4.1+
    already supports click events, which helps the inline fallback.
-3. **App name.** "terminal" is the folder name for now.
+3. **App name.** Decided: **Zeph** (fast and light). The repository and its
+   folder keep the name `terminal`.
 4. **Default theme and font.** Decided: `midnight`, Warp-like, with
    JetBrains Mono 12. See [look](02-look.md).
 5. **Default hotkey.** Decided: `⌘⇧\`.

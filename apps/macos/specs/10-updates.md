@@ -23,7 +23,7 @@ way as the Work Productivity menu bar app (ADR 0055).
    (`bun scripts/bundle.ts --version`), zips and signs it
    (`bun scripts/release-package.ts`), then creates the GitHub release
    `v<version>` on the merged commit, marked latest, with
-   `Terminal-<version>.zip` and `Terminal-<version>.zip.sig`.
+   `Zeph-<version>.zip` and `Zeph-<version>.zip.sig`.
 3. The notes are `apps/macos/release-notes.md` (install steps, version and the
    zip's SHA-256 filled in), then GitHub's list of merged pull requests.
 4. `major.minor` is `DEV_VERSION` in `scripts/bundle.ts`; bump it to start a
@@ -50,7 +50,7 @@ work-productivity repository".
 
 - The app is **ad-hoc signed**, not notarised. The first download from GitHub
   needs a right-click → Open (or `xattr -dr com.apple.quarantine
-  Terminal.app`). Updates installed by the app don't need that.
+  Zeph.app`). Updates installed by the app don't need that.
 - Every zip is signed with the Ed25519 key. The app installs nothing whose
   signature doesn't match the public key it ships with.
 - Developer ID signing and notarisation can be added later in the workflow.
@@ -64,7 +64,7 @@ work-productivity repository".
   This is the one exception to "no network calls": one small request to
   GitHub's latest-release API, nothing sent about the user.
 - **Found a newer version:** a banner at the top of the terminal area of
-  every window (like Warp's notices): "The Terminal 0.3.0 is available. You
+  every window (like Warp's notices): "Zeph 0.3.0 is available. You
   have 0.2.0." on the left; **Release Notes**, **Install and Relaunch**,
   **Skip This Version** and a close button on the right. Closing hides it
   until the next check finds the version again. A background check never
@@ -78,11 +78,25 @@ work-productivity repository".
 - If the app sits somewhere it can't write to, it says so and installs
   nothing.
 - Settings to tune (repository, interval) live in `UpdateTuning`
-  (`Sources/Terminal/Update/Updater.swift`).
+  (`Sources/Zeph/Update/Updater.swift`).
 
 ## Testing without publishing
 
-`TERMINAL_UPDATE_URL` points the updater at another "latest release" URL.
+`ZEPH_UPDATE_URL` points the updater at another "latest release" URL.
 A local Bun server that serves the same JSON and the two files is enough to
 run the whole flow (check, alert, download, verify, swap, relaunch) on a
 release build.
+
+## The rename to Zeph
+
+Releases up to 0.1.x were called **Terminal** (`Terminal-<version>.zip`,
+bundle id `io.interaction-dynamics.terminal`). From the next release the app,
+the zip and the release are **Zeph** (`io.interaction-dynamics.zeph`).
+
+- An installed Terminal 0.1.x can't update itself to Zeph: its updater looks
+  for `Terminal-<version>.zip` and the old bundle id. Download Zeph once by
+  hand; it updates itself from then on.
+- On its first launch Zeph carries over what Terminal left: the config folder
+  (`~/.config/terminal` → `~/.config/zeph`), the history database
+  (`Application Support/Terminal` → `Application Support/Zeph`) and the
+  preferences, each only if Zeph has none yet (`RenameMigration`).

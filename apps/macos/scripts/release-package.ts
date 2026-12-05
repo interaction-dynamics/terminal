@@ -1,10 +1,10 @@
-// Zips build/Terminal.app for a GitHub release and signs the zip
+// Zips build/Zeph.app for a GitHub release and signs the zip
 // (specs/10-updates.md). The release workflow runs it after
 // `bun scripts/bundle.ts --version <version>`.
 //
 //   UPDATE_SIGNING_KEY="$(cat key.pem)" bun scripts/release-package.ts 0.2.0
 //
-// Output: dist/Terminal-<version>.zip and dist/Terminal-<version>.zip.sig
+// Output: dist/Zeph-<version>.zip and dist/Zeph-<version>.zip.sig
 // (base64 Ed25519 signature of the zip). The app checks the signature against
 // Resources/update-public-key.txt before installing.
 
@@ -14,7 +14,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const APP_NAME = "Terminal";
+const APP_NAME = "Zeph";
 const root = join(import.meta.dir, "..");
 const version = process.argv[2];
 if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {

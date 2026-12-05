@@ -36,7 +36,7 @@ final class HistoryStore {
     static let shared = HistoryStore()
 
     private var db: OpaquePointer?
-    let queue = DispatchQueue(label: "terminal.history", qos: .userInitiated)
+    let queue = DispatchQueue(label: "zeph.history", qos: .userInitiated)
     /// Distinct commands, built at launch and kept up to date. Accessed on `queue`.
     let index = HistoryIndex()
     /// Copy of `index.recent` for ↑/↓ on the main thread, so it never waits on `queue`.
@@ -63,7 +63,7 @@ final class HistoryStore {
 
     static var databaseURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Terminal", isDirectory: true)
+            .appendingPathComponent("Zeph", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("history.sqlite")
     }

@@ -1,6 +1,6 @@
 import AppKit
 
-/// "About The Terminal": a small window with the icon, name, tagline,
+/// "About Zeph": a small window with the icon, name, tagline,
 /// version and a GitHub link, centred over the window it was opened from.
 /// Closes with its close button, Esc or ⌘W.
 final class AboutWindow: NSObject, NSWindowDelegate {

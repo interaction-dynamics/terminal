@@ -5,7 +5,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Terminal",
+    name: "Zeph",
     platforms: [.macOS(.v14)],
     targets: [
         .binaryTarget(
@@ -13,9 +13,9 @@ let package = Package(
             path: "Vendor/ghostty/GhosttyKit.xcframework"
         ),
         .executableTarget(
-            name: "Terminal",
+            name: "Zeph",
             dependencies: ["GhosttyKit"],
-            path: "Sources/Terminal",
+            path: "Sources/Zeph",
             linkerSettings: [
                 .linkedLibrary("c++"),
                 .linkedLibrary("sqlite3"),
@@ -32,9 +32,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "TerminalTests",
-            dependencies: ["Terminal"],
-            path: "Tests/TerminalTests"
+            name: "ZephTests",
+            dependencies: ["Zeph"],
+            path: "Tests/ZephTests"
         ),
     ],
     swiftLanguageModes: [.v5]

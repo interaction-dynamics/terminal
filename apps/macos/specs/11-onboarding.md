@@ -20,7 +20,7 @@ Decided by Thibault (2026-11-27): a Raycast-style window, with these pages.
 
 ## Pages
 
-1. **Welcome to The Terminal, the ultimate terminal for macOS.** An animated
+1. **Welcome to Zeph, the ultimate terminal for macOS.** An animated
    mark (turning gradient, blinking cursor, soft glow) and three points:
    - *Confidential:* no account, no telemetry; what you type never leaves
      the Mac.
@@ -35,4 +35,4 @@ Decided by Thibault (2026-11-27): a Raycast-style window, with these pages.
    and a button to give feedback on GitHub (the issues page).
 
 Sizes and timings live in `OnboardingTuning`
-(`Sources/Terminal/Onboarding/Onboarding.swift`).
+(`Sources/Zeph/Onboarding/Onboarding.swift`).

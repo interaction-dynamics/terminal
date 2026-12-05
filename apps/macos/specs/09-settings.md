@@ -5,7 +5,7 @@ UI** to edit it. Both stay in sync in real time.
 
 ## The file
 
-- Path: `~/.config/terminal/settings.json` (name follows the app name).
+- Path: `~/.config/zeph/settings.json` (name follows the app name).
 - Created with the defaults below on first launch.
 - Human-editable. Unknown keys are kept when the UI saves (round-trip), so
   nothing typed by hand is lost.
@@ -66,7 +66,7 @@ if the hotkey window is off, so the app stays reachable). Hidden means
 no Dock icon, no `⌘⇥` entry and no menu bar; the menu button has everything.
 
 > **Status (built so far):** the app still reads the first-cut
-> `~/.config/terminal/config` (Ghostty-style `key = value` lines; unknown keys
+> `~/.config/zeph/config` (Ghostty-style `key = value` lines; unknown keys
 > go to libghostty). The Settings tab edits that file in place (other lines and
 > comments kept) and the file watcher applies the change. Built: everything
 > listed above. Moving to `settings.json`, padding, opacity, hotkey size and
@@ -99,4 +99,4 @@ A few built-in themes, switchable in the UI or with `"theme"` in the file:
 | `paper` | Light |
 
 A custom theme can be added later as a JSON file in
-`~/.config/terminal/themes/`, using the same keys as the built-ins.
+`~/.config/zeph/themes/`, using the same keys as the built-ins.

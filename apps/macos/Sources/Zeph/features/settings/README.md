@@ -10,7 +10,7 @@ Lets the user change the theme, font size, opacity, tabs, hotkey window, shell a
 
 ## How it works
 
-- `SettingsView` is the Settings tab (`⌘,` or the menu button), drawn in the terminal theme's colours. Every change is written to `~/.config/terminal/config` at once; the file watcher applies it.
+- `SettingsView` is the Settings tab (`⌘,` or the menu button), drawn in the terminal theme's colours. Every change is written to `~/.config/zeph/config` at once; the file watcher applies it.
 - `ThemePickerView` shows each theme as a tiny terminal card.
 - Uses the shell cards from Shell choice and the shortcut recorder from Hotkey window.
 

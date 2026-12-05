@@ -1,4 +1,4 @@
-# Terminal
+# Zeph
 
 A **very fast**, **pretty** macOS terminal with Warp's look and hotkey window,
 and none of Warp's weight.

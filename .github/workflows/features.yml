@@ -27,4 +27,4 @@ jobs:
         with:
           node-version: 22
       - name: features check
-        run: npx --yes features-cli@0.15.0 check apps/macos/Sources/Terminal
+        run: npx --yes features-cli@0.15.0 check apps/macos/Sources/Zeph
