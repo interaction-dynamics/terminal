@@ -7,11 +7,12 @@ and none of Warp's weight.
 
 ## Why
 
-Warp has the right layout and the right look, but it is heavy and slow, and
-the slowness comes from its extra features (AI, cloud, sign-in, blocks), not
-its language. Ghostty is fast but not pretty, and its mouse support at the
-prompt is limited. This project keeps Ghostty's engine for speed and builds
-the parts Warp gets right on top of it.
+Warp has the right layout and the right look, and it is fast, but it uses far
+too much memory, and the weight comes from its extra features (AI, cloud,
+sign-in, blocks), not its language. Ghostty is fast and light but not pretty,
+and its mouse support at the prompt is limited. This project keeps Ghostty's
+engine for speed and a small footprint, and builds the parts Warp gets right
+on top of it.
 
 ## Must-haves
 
