@@ -1,6 +1,6 @@
 # 2. Look
 
-Goal: as pretty as Warp, as fast as Ghostty. Looks are a must-have: a plain,
+Goal: as pretty as Warp, as light as Ghostty. Looks are a must-have: a plain,
 unstyled terminal is not acceptable. **Dark by default**, modelled on
 Thibault's current Warp setup.
 
