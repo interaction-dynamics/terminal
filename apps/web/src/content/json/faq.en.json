@@ -14,7 +14,7 @@
     },
     {
       "question": "macOS says Zeph can't be opened. What do I do?",
-      "answer": "Builds are not notarised yet, so the first launch needs one extra step: right-click Zeph in Applications and choose Open, or click Open Anyway in System Settings › Privacy & Security. After that it opens normally."
+      "answer": "Builds are not notarised yet, so on the first launch macOS warns that it could not verify Zeph. Click Done, open System Settings › Privacy & Security, scroll down and click Open Anyway next to Zeph. Or run xattr -dr com.apple.quarantine /Applications/Zeph.app in a terminal. After that it opens normally, and updates install without the warning."
     },
     {
       "question": "Does Zeph send any data?",
