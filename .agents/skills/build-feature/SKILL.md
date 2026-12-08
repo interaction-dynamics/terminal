@@ -22,6 +22,7 @@ In this repository the macOS app (`apps/macos`) keeps its specs in `apps/macos/s
 2. Read the feature with the Dashboard MCP server's `get_feature`: its spec, the client's answers and open questions, its versions and their current stage, and its `codePath`.
 3. If the Dashboard MCP server is not connected, say so once and carry on.
    Keep a list of the stage moves you would have made, and give it to the user at the end so they can make them by hand.
+4. Before changing the spec, `roadmap.json` or the code, run the `pull-dashboard-edits` skill: edits made on the dashboard since `master` last sent the feature go into a pull request of their own, merged first (`.agents/rules/dashboard-edits.md`).
 
 ## Move the version through the stages
 
