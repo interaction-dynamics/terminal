@@ -119,7 +119,13 @@ RESEND_API_KEY=$(resend api-keys create --name "<project>-production" \
 Store it straight away with `vercel env add RESEND_API_KEY production --value "$RESEND_API_KEY" --yes --sensitive`, then `unset RESEND_API_KEY` so it does not override your Resend CLI profile.
 Use a separate key per environment so one can be revoked without touching the others.
 
-## 5. Deploy and check
+## 5. Skip previews of documentation branches
+
+`apps/web/vercel.json` sets an `ignoreCommand` that skips the build on branches named `docs/…` ([ADR 0057](../decisions/0057-skip-vercel-builds-on-docs-branches.md)), so documentation pull requests get no preview deployment.
+Every other branch, and `master`, builds as usual.
+The file overrides the project's Ignored Build Step setting in the Vercel dashboard.
+
+## 6. Deploy and check
 
 Pushing to the production branch deploys through the Git integration; `vercel deploy --prod` deploys from the checkout.
 Check the build with `vercel inspect <deployment-url> --logs`, then open the deployed site and check the home page renders, with its pricing and FAQ parts.
