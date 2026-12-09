@@ -1,0 +1,69 @@
+name: Dashboard
+# Sends this repository's features, roadmap and integrations to its project on the dashboard
+# (https://dashboard.interaction-dynamics.io/docs/api). Added by the dashboard when the repository was linked to the
+# project from its settings.
+on:
+  push:
+    branches: ['master']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dashboard
+  cancel-in-progress: true
+jobs:
+  send:
+    name: Send Catalog Files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DASHBOARD_URL: https://dashboard.interaction-dynamics.io
+      DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
+      # The slug of the domain new top-level features join, as a repository variable; needed
+      # once the project has more than one domain.
+      DASHBOARD_DOMAIN: ${{ vars.DASHBOARD_DOMAIN }}
+    steps:
+      - name: Check the token 🔑
+        id: token
+        run: |
+          if [ -z "$DASHBOARD_TOKEN" ]; then
+            echo "::warning::DASHBOARD_TOKEN is not set: link the repository again from the project's settings on the dashboard."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.token.outputs.present == 'true'
+        with:
+          fetch-depth: 0 # the features CLI reads the git history
+      - uses: actions/setup-node@v7
+        if: steps.token.outputs.present == 'true'
+        with:
+          node-version: lts/*
+      - name: Describe the features of the code 🔍
+        if: steps.token.outputs.present == 'true'
+        run: npx --yes features-cli --json --description . > "$RUNNER_TEMP/features.json"
+      - name: Send the files to the dashboard 📤
+        if: steps.token.outputs.present == 'true'
+        run: |
+          send() {
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $DASHBOARD_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data-binary "@$2" "$DASHBOARD_URL/api/v1/$1"
+            echo
+          }
+          # The roadmap first: features may name the milestones and domains it creates.
+          for file in roadmap integrations; do
+            if [ -f "$file.json" ]; then
+              send "$file" "$file.json"
+            else
+              echo "::notice::$file.json is not in the repository: not sent."
+            fi
+          done
+          # The API refuses a features.json that lists no feature.
+          if node -e "process.exit(require(process.argv[1]).length ? 0 : 1)" "$RUNNER_TEMP/features.json"; then
+            send "features${DASHBOARD_DOMAIN:+?domain=$DASHBOARD_DOMAIN}" "$RUNNER_TEMP/features.json"
+          else
+            echo "::notice::The features CLI found no feature folder: features.json not sent."
+          fi

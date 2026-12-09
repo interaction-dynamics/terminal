@@ -1,0 +1,59 @@
+name: Release Changelog
+# Sends the notes of each release (a `v*` tag) to this project's changelog on the dashboard
+# (.agents/rules/release-changelog.md, .docs/how-to/send-release-changelog-from-ci.md).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to send (again), such as v1.4.0
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-changelog-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  send:
+    name: Send Release Notes
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      DASHBOARD_URL: https://dashboard.interaction-dynamics.io
+      DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check the token 🔑
+        id: token
+        run: |
+          if [ -z "$DASHBOARD_TOKEN" ]; then
+            echo "::warning::DASHBOARD_TOKEN is not set: create a token in the project's Settings and add it as a repository secret."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.token.outputs.present == 'true'
+        with:
+          fetch-depth: 0 # the notes list the commits since the previous tag
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        if: steps.token.outputs.present == 'true'
+        with:
+          node-version: '26.13.1'
+      - name: Write the release notes 📝
+        if: steps.token.outputs.present == 'true'
+        # .changelog/<tag>.md when it exists, else the Conventional Commits since the previous tag.
+        run: |
+          node .github/scripts/release-notes.mts "$TAG" --out "$RUNNER_TEMP/release.json"
+          node -e 'const r = require(process.argv[1]); console.log(`# ${r.name ?? r.version}\n\n${r.notes}`)' \
+            "$RUNNER_TEMP/release.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Send the release to the dashboard 📤
+        if: steps.token.outputs.present == 'true'
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $DASHBOARD_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$RUNNER_TEMP/release.json" "$DASHBOARD_URL/api/v1/releases"
+          echo
