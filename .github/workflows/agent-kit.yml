@@ -1,0 +1,73 @@
+name: Agent Kit
+# Keeps the shared agent skills and rules in .agents/ up to date: installs the dashboard CLI,
+# runs `dashboard kit sync` and opens a pull request when the kit changed.
+# Written by `dashboard kit sync` (.agents/kit.lock owns it): change the template in the
+# dashboard repository, apps/cli/templates/agent-kit.yml, not this copy.
+#
+# AGENT_KIT_TOKEN must read interaction-dynamics/dashboard (a private repository, for the CLI
+# releases), and here push branches, workflow files included, and open pull requests.
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agent-kit
+  cancel-in-progress: true
+jobs:
+  sync:
+    name: Sync Agent Kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.AGENT_KIT_TOKEN }}
+    steps:
+      - name: Check the token 🔑
+        id: token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::AGENT_KIT_TOKEN is not set: add a token that reads the interaction-dynamics/dashboard releases and opens pull requests here."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.token.outputs.present == 'true'
+        with:
+          token: ${{ secrets.AGENT_KIT_TOKEN }}
+      - name: Install the dashboard CLI 🔧
+        if: steps.token.outputs.present == 'true'
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw' \
+            repos/interaction-dynamics/dashboard/contents/apps/cli/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Sync the kit 🔄
+        id: sync
+        if: steps.token.outputs.present == 'true'
+        run: |
+          dashboard kit sync
+          echo "version=$(dashboard --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open a pull request 📬
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.sync.outputs.version }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          branch="chore/agent-kit-$VERSION"
+          title="chore(agents): update the agent kit to $VERSION"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "::notice::$branch already exists: its pull request is open or was closed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add -A
+          git commit -m "$title"
+          git push -u origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "$title" \
+            --body "The shared agent skills and rules, as \`dashboard kit sync\` $VERSION writes them. Review the changes in \`.agents/\`, then merge."
