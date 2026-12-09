@@ -41,6 +41,7 @@ Read the dashboard's current value of each field from the same `get_feature` ans
 | `codePath`                   | The feature's `path` in `roadmap.json`, or its code folder                            |
 | latest version's `milestone` | The feature's `milestone` in `roadmap.json`, or the spec's `**Milestone**:` line      |
 | latest version's `stage`     | The spec's `**Stage**:` line                                                          |
+| project's `experiments`      | The top-level `"experiments"` of `roadmap.json` (`get_project`)                       |
 
 A feature the dashboard has and the code does not is a pending edit too: it needs a spec
 folder (and a `roadmap.json` entry where the file is written by hand).
