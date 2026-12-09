@@ -24,6 +24,14 @@ The rules below apply to the website only. The website is a Bun workspaces + Tur
 - `.docs/decisions/` — MADR decision records. Record every new technical choice there, using the next free number.
 - `specs/` — Spec Kit feature specs. Store every behaviour asked for in a prompt there before writing the code (`.agents/rules/feature-specs.md`).
 
+## Language
+
+Documentation language: **English**.
+
+- Write in this language every document people read: requirements, specs, UX notes, plans, decision records, `.docs/` guides, release notes (`.changelog/`) and questions for the client.
+- Keep the template headings and markers tools read as they are (`**Stage**:`, `**Domain**:`, `## Open Questions`, `## R<n>`, `FR-###`, MADR sections), and keep code, identifiers, code comments, commit messages, branch names and pull requests in English.
+- Leave existing documents in their language unless asked to translate them.
+
 ## Split the code by feature
 
 Split the code by feature as much as possible: every piece of code that belongs to one feature lives in that feature's folder, with a `README.md` (owner, title, one-line description).
