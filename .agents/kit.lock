@@ -1,5 +1,5 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "files": {
     ".agents/rules/dashboard-edits.md": "301cb1e3e39203f60696d024ca2f8d7aea44aafb493d04f50e0490e21366d409",
     ".agents/rules/feature-stages.md": "8bceb2599908d84dfe239dffaab5896a11651defc4b79bd3b5d80d1b65a29f38",
@@ -12,7 +12,7 @@
     ".agents/skills/gather-requirements/references/requirements-template.md": "b9240cc08f83d588371fc8b9c072107ac19c01f96166307fc67ddc1da1573d8d",
     ".agents/skills/plan-architecture/SKILL.md": "92e91308f608c314aa6269abce4a890db7354d369ddfac891d69171f9377025d",
     ".agents/skills/plan-architecture/references/plan-template.md": "0a69ce930063d05858f771ac91aa39628f3048f01fe53d8e662b85f603eab108",
-    ".agents/skills/pull-dashboard-edits/SKILL.md": "577620ab71c564aa5dacb0060b6fe4cf1450b912c0b9f6665d2f52b40a9db012",
+    ".agents/skills/pull-dashboard-edits/SKILL.md": "d81e569f683c53b252937d4fffb0f4235aa4f877d1a355b9d97236532e6d4fab",
     ".agents/skills/write-specification/SKILL.md": "22c84fbf5bca63c1f5db5df2ba9140723e64c7b471291475fbaf908d52b58b70",
     ".agents/skills/write-specification/references/spec-template.md": "c0a0a1c01d871cb6391aa0012f4fb1068a0ee7c70a5fe1b1ae13b0488f7b3ce9",
     ".github/workflows/agent-kit.yml": "6d009ec801bbb79d2b412dcb38c6cb8fa1490a9d20568a118b4bdf97bb5f38e0"
