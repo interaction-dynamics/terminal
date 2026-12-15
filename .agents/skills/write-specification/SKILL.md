@@ -132,9 +132,16 @@ Put every question in `## Open Questions` with its `Kind`:
   the `ux` stage).
 - `architecture`: how it is built, for developers (blocks only the `architecture` stage).
 
-Mark the spot with `[NEEDS CLARIFICATION: Q<n> <short question>]`, fill
-`Suggested default`, and register each new question with `add_question` on every feature it
-blocks (skip the IDs `list_questions` already returns).
+Ask each question once (`feature-stages` rule, "Ask each question once"): before adding a
+row, look for the same decision in every spec of `specs/` and in `list_questions` for the
+whole project.
+If it was answered, fold the answer in instead of asking.
+If another spec already asks it, list it under `## Questions Asked in Other Features` with the
+spec it is asked in, and mark the spot `[NEEDS CLARIFICATION: Q<n> (asked in NNN-<slug>) …]`.
+
+Mark the spot of each new question with `[NEEDS CLARIFICATION: Q<n> <short question>]`, fill
+`Suggested default`, and register it with `add_question` on this feature only (skip the IDs
+`list_questions` already returns).
 Fold answered questions in as the `feature-stages` rule says (`## Clarifications`, then the
 FRs they change), and take their rows out of the table.
 
@@ -182,6 +189,7 @@ passes:
 - [ ] Every R-section of requirements.md is covered by an FR or listed in Out of Scope
 - [ ] Every `proposed` item that affects price or scope has a question (Q-id)
 - [ ] Every question has a Kind and a suggested default
+- [ ] No question asks again what another spec asks or already had answered
 - [ ] Depends on lists only lower-numbered features, and the rules relied on are restated
 - [ ] Feature passes the four feature tests (shippable alone, switchable, measurable, valuable) and has 1–3 stories
 - [ ] Feature Flag & Experiment is filled (flag key, Core or not, behaviour when off, primary metric), with the hypothesis and guardrail metric only if `"experiments": true` in roadmap.json
@@ -206,6 +214,7 @@ passes:
 - A requirement of `requirements.md` that no FR covers and `Out of Scope` does not mention.
 - A `specification` question about code or screens (it would reach the client), or a
   low-impact gap asked instead of assumed.
+- A question that another spec already asks, or that was already answered, asked again.
 - Technology, component, table or library names in the spec.
 - An A/B hypothesis in a project whose `roadmap.json` does not set `"experiments": true`.
 - A silent scope increase the client never approved.

@@ -66,7 +66,10 @@ Write `specs/NNN-<slug>/ux.md` with these sections:
 A choice between two reasonable designs, or a departure from the closest screens, is a
 `ux` question for developers: add it to the spec's `## Open Questions` with `Kind` `ux`, a
 suggested default (usually: follow the closest screen), and register it with
-`add_question`.
+`add_question` on this feature.
+Ask each question once (`feature-stages` rule): if another spec already asks the same
+choice, or it was already answered for another feature, refer to it under
+`## Questions Asked in Other Features` or fold its answer in, instead of adding a row.
 A question only the client can answer (what the feature does) is a `specification`
 question: raise it, and say the `specification` stage has to be revisited.
 
@@ -84,3 +87,4 @@ the spec's table.
 - Placeholder wording (`Lorem`, `TODO`, `Button`).
 - A new component or pattern where the design system already has one.
 - A difference from the closest screens with no reason and no `ux` question.
+- A `ux` question another feature already asks or had answered, asked again.

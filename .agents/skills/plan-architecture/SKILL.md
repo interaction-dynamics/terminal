@@ -90,7 +90,10 @@ A choice already settled by an existing record or rule needs no new record: cite
 
 A choice developers should make (two sound designs, a trade-off on cost or risk, a rule to
 bend) is an `architecture` question: add it to the spec's `## Open Questions` with `Kind`
-`architecture`, a suggested default, and register it with `add_question`.
+`architecture`, a suggested default, and register it with `add_question` on this feature.
+Ask each question once (`feature-stages` rule): if another spec already asks the same
+choice, or it was already answered for another feature, refer to it under
+`## Questions Asked in Other Features` or fold its answer in, instead of adding a row.
 Write the decision record for the suggested default with status `proposed`, and update it
 when the answer comes.
 
@@ -111,3 +114,4 @@ their rows out of the spec's table.
 - An FR or a screen state with no test in the plan.
 - A migration that breaks the code still live during the deploy.
 - Feature code written during the `architecture` stage.
+- An `architecture` question another feature already asks or had answered, asked again.
