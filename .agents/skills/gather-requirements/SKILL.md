@@ -45,7 +45,11 @@ says nothing, for the `**Sources**:` line.
    server), or any other meeting connector in this session: search them for the feature's
    name and key words. Ask once whether there are calls for this client if none turn up.
 4. **Emails**: the mail connector, if connected, searched the same way.
-5. **Feedback**: `list_feedbacks`, keeping the items tied to this feature or its pages.
+5. **Feedback and requests**: `list_feedbacks`, keeping the items tied to this feature or its
+   pages; for a feature a client requested on the dashboard, the `request` that `get_feature`
+   returns (the client's description, links and file names; `list_feature_requests` lists
+   them all). Its words already open the requirements as `R1`: keep them, and add what the
+   other sources say.
 6. **What the repository and the dashboard already have**: `get_feature` returns the
    feature's `requirements`, spec and answered questions; a spec written by
    `/business:write-spec` names its client document in `**Input**:` and links its feature
@@ -88,7 +92,9 @@ Write `specs/NNN-<slug>/requirements.md` from
   - `— Source: document "<name>", <locator>` for a document on the dashboard, with a page
     (`p. 4`) or section (`§2`);
   - `— Source: call YYYY-MM-DD` for a Spellar call transcript (add `, 12:40` for the
-    moment when the transcript has timestamps).
+    moment when the transcript has timestamps);
+  - `— Source: request by <name>, YYYY-MM-DD` (or `feedback by …`) for a feature request
+    sent on the dashboard, as the dashboard writes it.
 - Shorten a long quote with `[…]`, never by rewording it. Translate nothing: quote in the
   source's language and write the need in the client document's language.
 - A need the user stated in the conversation is quoted like any other source
@@ -111,11 +117,16 @@ stack.
 - **Gap that changes scope, price, security or privacy, or legal exposure**: a
   `specification` question `Q<n>` in the spec's `## Open Questions` table, with a suggested
   default (create `spec.md` from the `write-specification` template if it does not exist
-  yet, with only its header and the table). Register it with `add_question` (skip the IDs
-  `list_questions` already returns).
+  yet, with only its header and the table). Register it with `add_question` on this feature
+  only (skip the IDs `list_questions` already returns).
+- **Gap another feature already asked about**: ask it once (`feature-stages` rule, "Ask each
+  question once"). Look for the same decision in every spec of `specs/` and in
+  `list_questions` for the whole project first. Answered: record the answer as a requirement
+  source (`— Source: answer to Q<n>, asked in NNN-<slug>`). Still waiting: list it under the
+  spec's `## Questions Asked in Other Features` instead of adding a row.
 
-Only ask what the client must decide; write each question so the client can answer it in
-one message.
+Only ask what the client must decide, and only once; write each question so the client can
+answer it in one message.
 
 ## Extract requirements from an existing spec
 

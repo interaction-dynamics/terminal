@@ -1,20 +1,22 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.12",
   "files": {
     ".agents/rules/dashboard-edits.md": "301cb1e3e39203f60696d024ca2f8d7aea44aafb493d04f50e0490e21366d409",
-    ".agents/rules/feature-stages.md": "8bceb2599908d84dfe239dffaab5896a11651defc4b79bd3b5d80d1b65a29f38",
+    ".agents/rules/feature-stages.md": "e726d4ff5c9105a3b51452fb93a18b0cfd4b603f198fad59bd9437bfd0ed38df",
+    ".agents/rules/open-pull-requests.md": "22fd773ab6ef10eb95b9f256da721088d2678c3ba467ce328b7e6f6d96709e49",
     ".agents/rules/release-changelog.md": "8bf8017458e2de827ddee652bfb3a7370f451ece08d99c4abd803ca6801be63e",
-    ".agents/skills/advance-feature/SKILL.md": "59ac918b3e643fc5ed7330022ebbc4278676222be5bb7ec0fc5692a42d26240f",
-    ".agents/skills/build-feature/SKILL.md": "858f0b2f6c04818f9744e5f9063de405caf2d529335f0bca9f0944f00a9c5530",
+    ".agents/skills/advance-feature/SKILL.md": "d3fba454ce57e23bf0a2da23d2437bdf4b924324a953294709d1f335fe9b2252",
+    ".agents/skills/build-feature/SKILL.md": "01492d340fa78f396c7739f92b4b4e0996d214442b1b363e30590cf778cd115f",
     ".agents/skills/conventional-commit-pr/SKILL.md": "d02b0f65219127424b0ec6ad8851245620b6f7df4445dd772091f2baa2920d62",
-    ".agents/skills/design-ux/SKILL.md": "39edfcbda305726c2fb46478b66419393a33c75ab6fef1b0c21009bc603622e3",
-    ".agents/skills/gather-requirements/SKILL.md": "449e78860cbb80de588ff7b3a6d0925f3ca5ea876d6ac99a46b69f01cb3f04d2",
+    ".agents/skills/design-ux/SKILL.md": "17a37092d513d06c0da228075ddab43672e0b8f28085bc7a685cfd73551a635b",
+    ".agents/skills/gather-requirements/SKILL.md": "34ce1a84b32a3568f8319efbc6febae7a1bac3af3136f40b7b665e48e0f81fd7",
     ".agents/skills/gather-requirements/references/requirements-template.md": "b9240cc08f83d588371fc8b9c072107ac19c01f96166307fc67ddc1da1573d8d",
-    ".agents/skills/plan-architecture/SKILL.md": "92e91308f608c314aa6269abce4a890db7354d369ddfac891d69171f9377025d",
+    ".agents/skills/plan-architecture/SKILL.md": "e2d7704c5b555e8fb4190890184af6d3c31d4eae00d5c72455db1497098bd855",
     ".agents/skills/plan-architecture/references/plan-template.md": "0a69ce930063d05858f771ac91aa39628f3048f01fe53d8e662b85f603eab108",
-    ".agents/skills/pull-dashboard-edits/SKILL.md": "d81e569f683c53b252937d4fffb0f4235aa4f877d1a355b9d97236532e6d4fab",
-    ".agents/skills/write-specification/SKILL.md": "22c84fbf5bca63c1f5db5df2ba9140723e64c7b471291475fbaf908d52b58b70",
-    ".agents/skills/write-specification/references/spec-template.md": "c0a0a1c01d871cb6391aa0012f4fb1068a0ee7c70a5fe1b1ae13b0488f7b3ce9",
+    ".agents/skills/pull-dashboard-edits/SKILL.md": "b29e0033af4c899971b5b15e01cb64669d6b8b20f4db95893f35da43e1e0fc89",
+    ".agents/skills/sync-communications/SKILL.md": "4c4e2d871c822bad6e80e72f0317870604185197eaacddf6f7d8ef74f355b913",
+    ".agents/skills/write-specification/SKILL.md": "738f0509bba3ddc70bf8baae2cb2fa9a37f1f89472b1b0ef2c11054c48a22624",
+    ".agents/skills/write-specification/references/spec-template.md": "fe86c2f05870074ae20b21ad1b7db6cc051168614bc3271810afa1aa3c560e75",
     ".github/workflows/agent-kit.yml": "6d009ec801bbb79d2b412dcb38c6cb8fa1490a9d20568a118b4bdf97bb5f38e0"
   }
 }
