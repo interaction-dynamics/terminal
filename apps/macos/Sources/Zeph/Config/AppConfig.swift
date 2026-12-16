@@ -40,8 +40,18 @@ struct AppConfig {
 
     // Tabs (specs/02-look.md): a sidebar on the left by default.
     var tabsPosition = TabsPosition.left
-    var tabsWidth: CGFloat = 220
+    /// Sidebar width set by the user; nil follows the interface font size.
+    var customTabsWidth: CGFloat?
+    static let defaultTabsWidth: CGFloat = 220
     static let tabsWidthRange: ClosedRange<CGFloat> = 140...420
+    var tabsWidth: CGFloat { customTabsWidth ?? (Self.defaultTabsWidth * uiScale).rounded().clamped(to: Self.tabsWidthRange) }
+
+    /// Text size of the app's own interface (sidebar, tabs, window title, update
+    /// banner), independent of the terminal's `font-size` (specs/09-settings.md).
+    var uiFontSize = defaultUIFontSize
+    static let defaultUIFontSize: CGFloat = 12
+    static let uiFontSizeRange: ClosedRange<CGFloat> = 10...20
+    var uiScale: CGFloat { uiFontSize / Self.defaultUIFontSize }
 
     // App behaviour
     var dockIcon = DockIcon.auto
@@ -221,7 +231,9 @@ struct AppConfig {
         case "history-import": historyImport = bool
         case "tabs-position": tabsPosition = TabsPosition(rawValue: value) ?? tabsPosition
         case "tabs-width":
-            if let w = Double(value) { tabsWidth = min(max(CGFloat(w), Self.tabsWidthRange.lowerBound), Self.tabsWidthRange.upperBound) }
+            if let w = Double(value) { customTabsWidth = CGFloat(w).clamped(to: Self.tabsWidthRange) }
+        case "ui-font-size":
+            if let s = Double(value), s.isFinite { uiFontSize = CGFloat(s).clamped(to: Self.uiFontSizeRange) }
         // Owned by the app: ignore so the user can't break the integration.
         case "shell-integration", "keybind": return true
         default: return false
@@ -240,6 +252,7 @@ struct AppConfig {
         # theme = midnight            # midnight, graphite, frost, paper, auto, or any Ghostty theme
         # tabs-position = left         # left, right or top
         # tabs-width = 220
+        # ui-font-size = 12            # sidebar, tabs and window title; the terminal has font-size
         # hotkey-enabled = true
         # hotkey = cmd+shift+backslash
         # hotkey-position = top        # top, bottom, left, right, center
@@ -261,6 +274,10 @@ struct AppConfig {
         """
         try? starter.write(to: url, atomically: true, encoding: .utf8)
     }
+}
+
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self { min(max(self, range.lowerBound), range.upperBound) }
 }
 
 /// Watches the config file with a kernel event (no polling) and calls back on change.

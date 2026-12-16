@@ -84,6 +84,7 @@ Colours picked from a screenshot of Thibault's Warp; tune by eye against it.
 | Setting | Default |
 |---|---|
 | Font | Monospace, small: JetBrains Mono 12 |
+| Interface font | System font, 12 |
 | Window padding | 16 px horizontal, 12 px vertical |
 | Background | Opaque (no blur by default; available in settings) |
 | Cursor | Bar, blinking |
@@ -96,8 +97,11 @@ reuse Ghostty's theme files (the iTerm2 colour scheme collection).
 ## Feel
 
 - Animations short and optional (hotkey slide ≤ 150 ms; tab switch instant).
-- **Zoom**: `⌘+` / `⌘−` / `⌘0` change the text size in every window and the
-  app's own chrome (8–36 pt). Zoom is not saved: each launch starts at the
-  configured size.
+- **Zoom**: `⌘+` / `⌘−` / `⌘0` change the text size of the terminal, the
+  prompt line and the smart input in every window (8–36 pt). Zoom is not
+  saved: each launch starts at the configured size.
+- **Interface font size**: the sidebar, tabs, window title and update banner
+  have their own size, separate from the terminal's and from zoom. See
+  [settings](09-settings.md#interface-font-size).
 - No spinners, no splash screen, no "what's new" pop-ups.
 - Subtle separators, no heavy borders.

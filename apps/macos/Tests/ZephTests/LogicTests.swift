@@ -50,6 +50,21 @@ final class ConfigTests: XCTestCase {
         XCTAssertEqual(t.tabsWidth, AppConfig.tabsWidthRange.upperBound)
     }
 
+    func testInterfaceFontSize() {
+        let d = AppConfig.parse("font-size = 18")
+        XCTAssertEqual(d.uiFontSize, 12, "the terminal's font size leaves the interface alone")
+        XCTAssertEqual(d.tabsWidth, 220)
+        // Owned by the app: libghostty must not see the key.
+        let c = AppConfig.parse("ui-font-size = 18")
+        XCTAssertEqual(c.uiFontSize, 18)
+        XCTAssertEqual(c.ghosttyLines, [])
+        XCTAssertEqual(c.tabsWidth, 330, "the sidebar widens with its text")
+        XCTAssertEqual(AppConfig.parse("ui-font-size = 18\ntabs-width = 200").tabsWidth, 200, "a chosen width is kept")
+        XCTAssertEqual(AppConfig.parse("ui-font-size = 99").uiFontSize, AppConfig.uiFontSizeRange.upperBound)
+        XCTAssertEqual(AppConfig.parse("ui-font-size = 1").uiFontSize, AppConfig.uiFontSizeRange.lowerBound)
+        for bad in ["big", "nan", ""] { XCTAssertEqual(AppConfig.parse("ui-font-size = \(bad)").uiFontSize, 12) }
+    }
+
     func testUpdateKeepsOtherLines() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("zeph"), withIntermediateDirectories: true)

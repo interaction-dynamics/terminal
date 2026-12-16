@@ -16,6 +16,7 @@ final class SettingsView: NSView {
     private let themes = ThemePickerView()
     private let fontSize = NSTextField(labelWithString: "")
     private let fontStepper = NSStepper()
+    private let uiFontSize = NSPopUpButton()
     private let opacity = NSSlider(value: 0.9, minValue: 0.5, maxValue: 1, target: nil, action: nil)
     private let opacityValue = NSTextField(labelWithString: "")
     private let tabs = NSSegmentedControl(labels: AppConfig.TabsPosition.allCases.map { $0.rawValue.capitalized },
@@ -108,7 +109,15 @@ final class SettingsView: NSView {
         fontSize.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
         let font = NSStackView(views: [fontSize, fontStepper])
         font.spacing = 6
-        row("Font size", font, note: "Each launch starts at this size; ⌘+ and ⌘− zoom until you quit.")
+        row("Terminal font size", font, note: "Each launch starts at this size; ⌘+ and ⌘− zoom until you quit.")
+        // A list, not a stepper: each size changes the sidebar's width, which
+        // moves this column and would slide a stepper from under the pointer.
+        for size in Int(AppConfig.uiFontSizeRange.lowerBound)...Int(AppConfig.uiFontSizeRange.upperBound) {
+            uiFontSize.addItem(withTitle: "\(size) pt")
+            uiFontSize.lastItem?.tag = size
+        }
+        uiFontSize.target = self; uiFontSize.action = #selector(uiFontChanged)
+        row("Interface font size", uiFontSize, note: "The sidebar, tabs and window title. Zoom doesn’t change it.")
         opacity.target = self; opacity.action = #selector(opacityChanged)
         opacity.isContinuous = true
         opacity.widthAnchor.constraint(equalToConstant: 200).isActive = true
@@ -242,6 +251,7 @@ final class SettingsView: NSView {
         themes.selected = config.theme
         fontStepper.doubleValue = store.baseFontSize
         fontSize.stringValue = "\(Int(store.baseFontSize)) pt"
+        uiFontSize.selectItem(withTag: Int(config.uiFontSize.rounded()))
         if !opacityDragging {
             opacity.doubleValue = Theme.current.opacity
             opacityValue.stringValue = Self.percent(Theme.current.opacity)
@@ -266,6 +276,10 @@ final class SettingsView: NSView {
         let size = Int(fontStepper.doubleValue)
         fontSize.stringValue = "\(size) pt"
         AppConfig.update("font-size", to: "\(size)")
+    }
+
+    @objc private func uiFontChanged() {
+        AppConfig.update("ui-font-size", to: "\(uiFontSize.selectedTag())")
     }
 
     private var opacityDragging = false
