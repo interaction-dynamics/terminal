@@ -84,6 +84,8 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
         Theme.current = Theme.make()
         menuButton.contentTintColor = Theme.current.dim
         root.needsLayout = true
+        // The "New tab" tooltip area follows the interface font size.
+        sidebar.updateTrackingAreas()
         for v in [root, titleBar, tabBar, sidebar] as [NSView] { v.needsDisplay = true }
         refresh()
         input.applyTheme()

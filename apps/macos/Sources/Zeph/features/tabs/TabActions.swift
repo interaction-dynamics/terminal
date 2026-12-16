@@ -108,7 +108,7 @@ final class TabRenameField: NSTextField, NSTextFieldDelegate {
     init(frame: NSRect, text: String) {
         super.init(frame: frame)
         stringValue = text
-        font = .systemFont(ofSize: 12, weight: .medium)
+        font = Theme.uiFont(weight: .medium)
         textColor = Theme.current.foreground
         backgroundColor = Theme.current.background
         drawsBackground = true
@@ -168,9 +168,10 @@ enum TabGlyph {
     /// Three vertical dots (the tab menu button), centred in `r`.
     static func dots(in r: NSRect, color: NSColor) {
         color.setFill()
-        let d: CGFloat = 2.6
+        let scale = ConfigStore.shared.config.uiScale
+        let d = 2.6 * scale
         for k in -1...1 {
-            let y = r.midY + CGFloat(k) * 4.2
+            let y = r.midY + CGFloat(k) * 4.2 * scale
             NSBezierPath(ovalIn: NSRect(x: r.midX - d / 2, y: y - d / 2, width: d, height: d)).fill()
         }
     }
@@ -179,7 +180,7 @@ enum TabGlyph {
     @discardableResult
     static func pin(at origin: NSPoint, color: NSColor) -> CGFloat {
         guard let image = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: "Pinned") else { return 0 }
-        let symbol = image.withSymbolConfiguration(.init(pointSize: 9, weight: .regular)) ?? image
+        let symbol = image.withSymbolConfiguration(.init(pointSize: Theme.ui(9), weight: .regular)) ?? image
         let size = symbol.size
         let tinted = NSImage(size: size, flipped: false) { rect in
             symbol.draw(in: rect)

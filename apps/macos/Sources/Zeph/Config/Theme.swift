@@ -20,19 +20,31 @@ struct Theme {
     static let paddingX: CGFloat = 16
     static let paddingY: CGFloat = 12
     static let tabBarHeight: CGFloat = 38
-    static let tabHeight: CGFloat = 26
+    /// Tabs in the top bar grow with the interface font, within the fixed strip.
+    static var tabHeight: CGFloat { min(ui(26), tabBarHeight - 6) }
     static let tabCorner: CGFloat = 7
     static let menuCorner: CGFloat = 10
     static let trafficLightsInset: CGFloat = 80
     // Tab sidebar (specs/02-look.md)
-    static let sidebarCardHeight: CGFloat = 44
-    static let sidebarRowHeight: CGFloat = 30
+    static var sidebarCardHeight: CGFloat { ui(44) }
+    static var sidebarRowHeight: CGFloat { max(ui(30), gearSize) }
     static let sidebarMargin: CGFloat = 8
     /// The close and ⋮ (tab menu) buttons, top-right of a tab.
-    static let tabControlSize: CGFloat = 18
+    static var tabControlSize: CGFloat { ui(18) }
     /// Width of the colour strip on a coloured tab.
     static let tabColorStrip: CGFloat = 3
     static let gearSize: CGFloat = 26
+
+    /// Scales a length designed for the default interface font size (12 pt) to
+    /// the configured one, on half points so edges stay sharp.
+    static func ui(_ length: CGFloat) -> CGFloat {
+        (length * ConfigStore.shared.config.uiScale * 2).rounded() / 2
+    }
+
+    /// Font for the app's own interface; `size` is the size at the default setting.
+    static func uiFont(_ size: CGFloat = AppConfig.defaultUIFontSize, weight: NSFont.Weight = .regular) -> NSFont {
+        .systemFont(ofSize: ui(size), weight: weight)
+    }
 
     static var current = Theme.make()
 

@@ -39,7 +39,7 @@ final class TabBarView: NSView {
     private var tabWidth: CGFloat {
         let available = bounds.width - leadingInset - 48
         guard !items.isEmpty else { return 0 }
-        return max(80, min(200, available / CGFloat(items.count) - 6))
+        return max(Theme.ui(80), min(Theme.ui(200), available / CGFloat(items.count) - 6))
     }
 
     private func tabRect(_ i: Int) -> NSRect {
@@ -54,19 +54,20 @@ final class TabBarView: NSView {
 
     private func closeRect(_ i: Int) -> NSRect {
         let r = tabRect(i)
-        return NSRect(x: r.maxX - 22, y: r.midY - 8, width: 16, height: 16)
+        let s = Theme.ui(16)
+        return NSRect(x: r.maxX - 6 - s, y: r.midY - s / 2, width: s, height: s)
     }
 
     private func menuRect(_ i: Int) -> NSRect? {
         guard items[i].hasMenu else { return nil }
-        return closeRect(i).offsetBy(dx: -17, dy: 0)
+        return closeRect(i).offsetBy(dx: -Theme.ui(16) - 1, dy: 0)
     }
 
     /// Where the rename field goes.
     func titleRect(_ i: Int) -> NSRect {
         let r = tabRect(i)
         let right = (menuRect(i) ?? closeRect(i)).minX - 3
-        return NSRect(x: r.minX + 8, y: r.midY - 9, width: right - r.minX - 8, height: 18)
+        return NSRect(x: r.minX + 8, y: r.midY - Theme.ui(9), width: right - r.minX - 8, height: Theme.ui(18))
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -92,7 +93,7 @@ final class TabBarView: NSView {
             }
             let color = item.active ? theme.foreground : theme.dim
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 12, weight: item.active ? .medium : .regular),
+                .font: Theme.uiFont(weight: item.active ? .medium : .regular),
                 .foregroundColor: color,
                 .paragraphStyle: {
                     let p = NSMutableParagraphStyle()
@@ -103,18 +104,19 @@ final class TabBarView: NSView {
             ]
             let label = (item.bell ? "• " : "") + item.label
             // Keep the label centred; on hover it leaves room for ⋮ and ×.
-            let inset: CGFloat = hovered == i && item.hasMenu ? 40 : 24
+            let inset = Theme.ui(hovered == i && item.hasMenu ? 40 : 24)
             var textX = r.minX + inset
             if item.pinned {
                 TabGlyph.pin(at: NSPoint(x: r.minX + 9, y: r.midY), color: color)
-                textX = max(textX, r.minX + 22)
+                textX = max(textX, r.minX + Theme.ui(22))
             }
-            (label as NSString).draw(in: NSRect(x: textX, y: r.minY + (r.height - 16) / 2, width: max(0, r.maxX - inset - textX), height: 16), withAttributes: attrs)
+            let h = Theme.ui(16)
+            (label as NSString).draw(in: NSRect(x: textX, y: r.minY + (r.height - h) / 2, width: max(0, r.maxX - inset - textX), height: h), withAttributes: attrs)
 
             if hovered == i {
                 let cr = closeRect(i)
                 if hoveredClose { TabGlyph.hoverBackground(cr) }
-                TabGlyph.x(in: cr.insetBy(dx: 4.5, dy: 4.5), color: hoveredClose ? theme.foreground : theme.dim)
+                TabGlyph.x(in: cr.insetBy(dx: Theme.ui(4.5), dy: Theme.ui(4.5)), color: hoveredClose ? theme.foreground : theme.dim)
                 if let mr = menuRect(i) {
                     if hoveredMenu { TabGlyph.hoverBackground(mr) }
                     TabGlyph.dots(in: mr, color: hoveredMenu ? theme.foreground : theme.dim)
@@ -127,7 +129,8 @@ final class TabBarView: NSView {
             theme.tabHover.setFill()
             NSBezierPath(roundedRect: pr, xRadius: Theme.tabCorner, yRadius: Theme.tabCorner).fill()
         }
-        TabGlyph.plus(in: pr.insetBy(dx: 8, dy: 8), color: hoveredPlus ? theme.foreground : theme.dim)
+        let s = Theme.ui(10)
+        TabGlyph.plus(in: NSRect(x: pr.midX - s / 2, y: pr.midY - s / 2, width: s, height: s), color: hoveredPlus ? theme.foreground : theme.dim)
     }
 
     // MARK: Mouse

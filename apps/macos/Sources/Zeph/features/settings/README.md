@@ -6,7 +6,7 @@ status: active
 
 # Settings
 
-Lets the user change the theme, font size, opacity, tabs, hotkey window, shell and Dock visibility from a Settings tab with native controls.
+Lets the user change the theme, the terminal and interface font sizes, opacity, tabs, hotkey window, shell and Dock visibility from a Settings tab with native controls.
 
 ## How it works
 

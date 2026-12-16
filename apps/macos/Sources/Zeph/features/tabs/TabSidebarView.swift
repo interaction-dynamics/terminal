@@ -46,7 +46,7 @@ final class TabSidebarView: NSView {
     /// Middle of the title line (the card's middle when it has no folder line).
     private func titleMidY(_ i: Int) -> CGFloat {
         let r = cardRect(i)
-        return items[i].detail.isEmpty ? r.midY : r.minY + 15
+        return items[i].detail.isEmpty ? r.midY : r.minY + Theme.ui(15)
     }
 
     private func closeRect(_ i: Int) -> NSRect {
@@ -63,10 +63,8 @@ final class TabSidebarView: NSView {
     func titleRect(_ i: Int) -> NSRect {
         let r = cardRect(i)
         let right = (menuRect(i) ?? closeRect(i)).minX - 4
-        return NSRect(x: r.minX + 6, y: titleMidY(i) - 9, width: right - r.minX - 6, height: 18)
+        return NSRect(x: r.minX + 6, y: titleMidY(i) - Theme.ui(9), width: right - r.minX - 6, height: Theme.ui(18))
     }
-
-    private static let shortcutAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 10.5)]
 
     override func draw(_ dirtyRect: NSRect) {
         let theme = Theme.current
@@ -87,11 +85,13 @@ final class TabSidebarView: NSView {
         }
         let newColor = hoveredNew ? theme.foreground : theme.dim
         if compactHeader {
-            TabGlyph.plus(in: NSRect(x: nr.midX - 5.5, y: nr.midY - 5.5, width: 11, height: 11), color: newColor)
+            let s = Theme.ui(11)
+            TabGlyph.plus(in: NSRect(x: nr.midX - s / 2, y: nr.midY - s / 2, width: s, height: s), color: newColor)
         } else {
-            TabGlyph.plus(in: NSRect(x: nr.minX + 10, y: nr.midY - 5, width: 10, height: 10), color: newColor)
-            ("New tab" as NSString).draw(at: NSPoint(x: nr.minX + 28, y: nr.midY - 8), withAttributes: [
-                .font: NSFont.systemFont(ofSize: 12), .foregroundColor: newColor,
+            let s = Theme.ui(10)
+            TabGlyph.plus(in: NSRect(x: nr.minX + 10, y: nr.midY - s / 2, width: s, height: s), color: newColor)
+            ("New tab" as NSString).draw(at: NSPoint(x: nr.minX + 10 + Theme.ui(18), y: nr.midY - Theme.ui(8)), withAttributes: [
+                .font: Theme.uiFont(), .foregroundColor: newColor,
             ])
             drawShortcut("⌘T", right: nr.maxX - 10, midY: nr.midY, color: theme.dim)
         }
@@ -120,14 +120,15 @@ final class TabSidebarView: NSView {
             var x = r.minX + 10
             if item.bell {
                 theme.accent.setFill()
-                NSBezierPath(ovalIn: NSRect(x: x, y: midY - 3, width: 6, height: 6)).fill()
-                x += 11
+                let s = Theme.ui(6)
+                NSBezierPath(ovalIn: NSRect(x: x, y: midY - s / 2, width: s, height: s)).fill()
+                x += s + 5
             }
             if item.pinned {
                 x += TabGlyph.pin(at: NSPoint(x: x, y: midY), color: item.active ? theme.foreground : theme.dim) + 5
             }
             if let name = item.symbol, let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) {
-                let symbol = image.withSymbolConfiguration(.init(pointSize: 12, weight: .regular)) ?? image
+                let symbol = image.withSymbolConfiguration(.init(pointSize: Theme.ui(12), weight: .regular)) ?? image
                 let size = symbol.size
                 let tinted = NSImage(size: size, flipped: false) { rect in
                     symbol.draw(in: rect)
@@ -144,7 +145,7 @@ final class TabSidebarView: NSView {
             if hovered == i {
                 let cr = closeRect(i)
                 if hoveredClose { TabGlyph.hoverBackground(cr) }
-                TabGlyph.x(in: cr.insetBy(dx: 5, dy: 5), color: hoveredClose ? theme.foreground : theme.dim)
+                TabGlyph.x(in: cr.insetBy(dx: Theme.ui(5), dy: Theme.ui(5)), color: hoveredClose ? theme.foreground : theme.dim)
                 right = cr.minX - 4
                 if let mr = menuRect(i) {
                     if hoveredMenu { TabGlyph.hoverBackground(mr) }
@@ -161,8 +162,8 @@ final class TabSidebarView: NSView {
                 p.lineBreakMode = .byTruncatingMiddle
                 return p
             }()
-            (item.label as NSString).draw(in: NSRect(x: x, y: midY - 8, width: max(0, right - x), height: 16), withAttributes: [
-                .font: NSFont.systemFont(ofSize: 12, weight: item.active ? .medium : .regular),
+            (item.label as NSString).draw(in: NSRect(x: x, y: midY - Theme.ui(8), width: max(0, right - x), height: Theme.ui(16)), withAttributes: [
+                .font: Theme.uiFont(weight: item.active ? .medium : .regular),
                 .foregroundColor: item.active ? theme.foreground : theme.foreground.withAlphaComponent(0.8),
                 .paragraphStyle: truncating,
             ])
@@ -172,8 +173,8 @@ final class TabSidebarView: NSView {
                     p.lineBreakMode = .byTruncatingHead
                     return p
                 }()
-                (item.detail as NSString).draw(in: NSRect(x: r.minX + 10, y: r.minY + 24, width: r.width - 20, height: 14), withAttributes: [
-                    .font: NSFont.systemFont(ofSize: 10.5), .foregroundColor: theme.dim, .paragraphStyle: head,
+                (item.detail as NSString).draw(in: NSRect(x: r.minX + 10, y: r.minY + Theme.ui(24), width: r.width - 20, height: Theme.ui(14)), withAttributes: [
+                    .font: Theme.uiFont(10.5), .foregroundColor: theme.dim, .paragraphStyle: head,
                 ])
             }
         }
@@ -182,8 +183,7 @@ final class TabSidebarView: NSView {
     /// Draws a shortcut right-aligned at `right`; returns its width.
     @discardableResult
     private func drawShortcut(_ text: String, right: CGFloat, midY: CGFloat, color: NSColor) -> CGFloat {
-        var attrs = Self.shortcutAttrs
-        attrs[.foregroundColor] = color.withAlphaComponent(0.7)
+        let attrs: [NSAttributedString.Key: Any] = [.font: Theme.uiFont(10.5), .foregroundColor: color.withAlphaComponent(0.7)]
         let size = (text as NSString).size(withAttributes: attrs)
         (text as NSString).draw(at: NSPoint(x: right - size.width, y: midY - size.height / 2), withAttributes: attrs)
         return size.width
@@ -265,8 +265,9 @@ final class TitleBarView: NSView {
         p.alignment = .center
         p.lineBreakMode = .byTruncatingMiddle
         let inset = Theme.trafficLightsInset + 8
-        (title as NSString).draw(in: NSRect(x: inset, y: (bounds.height - 16) / 2, width: bounds.width - 2 * inset, height: 16), withAttributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: theme.dim, .paragraphStyle: p,
+        let h = Theme.ui(16)
+        (title as NSString).draw(in: NSRect(x: inset, y: (bounds.height - h) / 2, width: bounds.width - 2 * inset, height: h), withAttributes: [
+            .font: Theme.uiFont(weight: .medium), .foregroundColor: theme.dim, .paragraphStyle: p,
         ])
     }
 

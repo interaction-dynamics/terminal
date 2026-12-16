@@ -14,6 +14,7 @@ UI** to edit it. Both stay in sync in real time.
 {
   "theme": "midnight",
   "font": { "family": "JetBrains Mono", "size": 12 },
+  "ui": { "fontSize": 12 },
   "tabs": { "position": "left", "width": 220 },
   "hotkey": {
     "shortcut": "cmd+shift+backslash",
@@ -40,8 +41,8 @@ separate window.
 - The tab shows **native controls in the terminal area** (no smart input under
   it), in the terminal theme's colours. It closes like a tab (`⌘W`, its X).
 - Sections:
-  - **Appearance:** theme cards (a tiny terminal in each theme's colours), font
-    size, opacity (50–100 %, default 90 %, written as `background-opacity`
+  - **Appearance:** theme cards (a tiny terminal in each theme's colours),
+    terminal font size, interface font size, opacity (50–100 %, default 90 %, written as `background-opacity`
     when the slider is released), tab position.
   - **Hotkey window:** on/off, shortcut recorder, position, hide on blur.
   - **General:** shell, Dock and app switcher, smart input, open at login.
@@ -49,6 +50,24 @@ separate window.
     Open Config File….
 - Every change applies **immediately** (no Save button) and is written to the
   file.
+
+### Interface font size
+
+`ui-font-size = 12` (10–20 pt, default 12) sizes the app's own interface: the
+tab sidebar, the top tab bar, the window title and the update banner. Asked for
+so the sidebar can be made easier to read without changing the terminal.
+
+- It is **independent of the terminal's `font-size`**, and zoom (`⌘+` / `⌘−`)
+  leaves it alone.
+- Rows, tabs, icons and buttons grow with the text, so nothing is clipped. The
+  title strip keeps its height.
+- The sidebar gets wider in proportion, unless `tabs-width` is set: a width
+  the user chose is kept as is.
+- The prompt line, the smart input and its suggestions belong to the terminal
+  and follow `font-size`. The Settings tab, menus and the onboarding keep the
+  standard macOS sizes.
+- In the Settings tab it is a pop-up list, not a stepper: each size changes the
+  sidebar width, which would move a stepper from under the pointer.
 
 ### Shell
 
