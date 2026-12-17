@@ -14,6 +14,7 @@ Lets the user run several shells in one window, each in a tab named after its fo
 - `TabSidebarView` (default, left) and `TabBarView` (top) draw the tabs; `⌘T`, `⌘W`, `⌘1`–`⌘9` come from the window.
 - Text, rows and icons scale with `ui-font-size` (`Theme.ui` and `Theme.uiFont`), not with the terminal font size.
 - A background tab that finishes a command gets a dot until it is viewed.
+- A tab running Claude Code gets a spark before its title. `ClaudeCodeDetector` reads it from the terminal title, or from the typed command.
 - Each tab has a ⋮ menu (also on right-click), built in `TabActions.swift`: pin, rename (an inline `TabRenameField`), colour, open in a new window, close. The window's controller carries them out (`TerminalContentController+TabMenu.swift`).
 
 ## Related

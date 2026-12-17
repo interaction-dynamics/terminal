@@ -291,6 +291,55 @@ final class CompletionTests: XCTestCase {
     }
 }
 
+final class ClaudeCodeTests: XCTestCase {
+    func testDetectsFromTitle() {
+        var d = ClaudeCodeDetector()
+        // Another program's spinner is not Claude Code.
+        for title in ["◐ Building", "⠋ Installing", "~/code", "vim", ""] {
+            d.titleChanged(title)
+            XCTAssertFalse(d.isRunning, title)
+        }
+        // The titles Claude Code 2.1.330 sends: start, work, done, exit.
+        for title in ["✳ Claude Code", "◐ Claude Code", "◑ Sleep command test", "✳ Sleep command test", "✳\u{FE0F} Emoji style"] {
+            d.titleChanged(title)
+            XCTAssertTrue(d.isRunning, title)
+        }
+        d.titleChanged("/Users/me/code")
+        XCTAssertFalse(d.isRunning, "libghostty turns the cleared title into the folder")
+        d.titleChanged("✳ Claude Code")
+        d.titleChanged("")
+        XCTAssertFalse(d.isRunning)
+    }
+
+    func testNameDropsTheMark() {
+        var d = ClaudeCodeDetector()
+        XCTAssertEqual(d.name(fromTitle: "vim notes"), "vim notes")
+        d.titleChanged("✳ Fix the login")
+        XCTAssertEqual(d.name(fromTitle: "✳ Fix the login"), "Fix the login")
+        XCTAssertEqual(d.name(fromTitle: "◐ Fix the login"), "Fix the login")
+        XCTAssertEqual(d.name(fromTitle: "✳"), "✳")
+    }
+
+    func testPromptEndsIt() {
+        var d = ClaudeCodeDetector()
+        d.commandStarted("claude --resume")
+        d.titleChanged("✳ Claude Code")
+        d.commandEnded()
+        XCTAssertFalse(d.isRunning)
+        d.commandStarted("ls")
+        XCTAssertFalse(d.isRunning)
+    }
+
+    func testDetectsFromCommand() {
+        for c in ["claude", "claude -p 'hi'", "~/.local/bin/claude", "FOO=1 claude", "cd app && claude", "git diff | claude -p review"] {
+            XCTAssertTrue(ClaudeCodeDetector.launchesClaudeCode(c), c)
+        }
+        for c in ["", "echo claude", "cat claude.md", "claudette", "which claude", "cd ~/claude", "FOO=claude"] {
+            XCTAssertFalse(ClaudeCodeDetector.launchesClaudeCode(c), c)
+        }
+    }
+}
+
 final class UpdateTests: XCTestCase {
     func testVersionOrder() {
         XCTAssertTrue(Version.isNewer("0.10.0", than: "0.9.3"))

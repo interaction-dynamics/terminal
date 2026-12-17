@@ -50,6 +50,7 @@ final class Session: TerminalSurfaceDelegate {
     /// The UI shows the command as running (see `runningRevealDelay`).
     private(set) var runningRevealed = false
     private var revealWork: DispatchWorkItem?
+    private var claudeCode = ClaudeCodeDetector()
 
     init(workingDirectory: String?, smartInput: Bool) {
         let cwd = workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
@@ -99,12 +100,18 @@ final class Session: TerminalSurfaceDelegate {
     var showsInput: Bool { acceptsInput || (state == .running && !runningRevealed) }
 
 
+    /// Whether to show the Claude Code icon. Like the tab's name, it waits for
+    /// the command to be revealed, so `claude --version` doesn't flash it.
+    var runsClaudeCode: Bool { claudeCode.isRunning && (state != .running || runningRevealed) }
+
     /// Label for the tab: the running command, else the folder name
     /// ("Home" for ~, so a tab never reads as a lone "~").
     var label: String {
         if let customName { return customName }
         if state == .running, runningRevealed, let cmd = runningCommand { return cmd }
-        if !title.isEmpty, state == .noIntegration { return title }
+        if !title.isEmpty, state == .noIntegration {
+            return claudeCode.name(fromTitle: title)
+        }
         return cwd == NSHomeDirectory() ? "Home" : (cwd as NSString).lastPathComponent
     }
 
@@ -134,6 +141,7 @@ final class Session: TerminalSurfaceDelegate {
         }
         state = .running
         runningCommand = trimmed
+        claudeCode.commandStarted(trimmed)
         runningRevealed = false
         revealWork?.cancel()
         let reveal = DispatchWorkItem { [weak self] in
@@ -169,6 +177,7 @@ final class Session: TerminalSurfaceDelegate {
     func surface(_ surface: TerminalSurface, didChangeTitle title: String) {
         Debug.log("[\(id)] title: \(title)")
         self.title = title
+        claudeCode.titleChanged(title)
         onChange?(self)
     }
 
@@ -187,6 +196,7 @@ final class Session: TerminalSurfaceDelegate {
         commandStartedAt = nil
         state = .atPrompt
         runningCommand = nil
+        claudeCode.commandEnded()
         revealWork?.cancel()
         revealWork = nil
         runningRevealed = false

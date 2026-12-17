@@ -24,6 +24,16 @@ About window.
     (`⌘1`, `⌘2`…) in the top-right corner, and the full path below it in dim
     text across the card's whole width. The selected tab has a slightly
     lighter background and a thin border.
+  - **Claude Code icon**: while Claude Code runs in a tab, an orange spark sits
+    before its title (after the pin), in the sidebar and in the top tab bar.
+    It goes away when Claude Code exits. Other programs have no icon yet.
+    - Detected from the terminal title Claude Code sets (`✳ name` when it
+      waits, a spinner then the name when it works), so it also works through
+      an alias, a script or `ssh`, and from the command (`claude …`) when its
+      titles are turned off. No polling and no process lookup.
+    - The mark or spinner is left out when the tab shows that title, since the
+      icon replaces it. A renamed tab keeps the icon.
+    - The spark is our own drawing, not Anthropic's logo.
   - On hover, the shortcut gives way to two buttons in the same top-right
     corner: **⋮** (the tab menu) and **×** (close).
   - **Tab menu** (⋮, or right-click on the tab): Pin Tab / Unpin Tab, Rename
