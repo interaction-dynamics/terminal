@@ -64,8 +64,9 @@ so the sidebar can be made easier to read without changing the terminal.
 - The sidebar gets wider in proportion, unless `tabs-width` is set: a width
   the user chose is kept as is.
 - The prompt line, the smart input and its suggestions belong to the terminal
-  and follow `font-size`. The Settings tab, menus and the onboarding keep the
-  standard macOS sizes.
+  and follow `font-size` and zoom, including the small text (kinds, headers).
+  The suggestions list shows fewer rows when large text leaves no room for ten.
+  The Settings tab, menus and the onboarding keep the standard macOS sizes.
 - In the Settings tab it is a pop-up list, not a stepper: each size changes the
   sidebar width, which would move a stepper from under the pointer.
 

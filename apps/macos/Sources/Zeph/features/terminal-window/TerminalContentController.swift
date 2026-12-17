@@ -82,6 +82,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
 
     @objc func themeChanged() {
         Theme.current = Theme.make()
+        hidePopup()   // laid out for the old text size and caret position
         menuButton.contentTintColor = Theme.current.dim
         root.needsLayout = true
         // The "New tab" tooltip area follows the interface font size.

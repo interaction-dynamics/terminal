@@ -98,8 +98,8 @@ reuse Ghostty's theme files (the iTerm2 colour scheme collection).
 
 - Animations short and optional (hotkey slide ≤ 150 ms; tab switch instant).
 - **Zoom**: `⌘+` / `⌘−` / `⌘0` change the text size of the terminal, the
-  prompt line and the smart input in every window (8–36 pt). Zoom is not
-  saved: each launch starts at the configured size.
+  prompt line, the smart input and its suggestions list in every window
+  (8–36 pt). Zoom is not saved: each launch starts at the configured size.
 - **Interface font size**: the sidebar, tabs, window title and update banner
   have their own size, separate from the terminal's and from zoom. See
   [settings](09-settings.md#interface-font-size).

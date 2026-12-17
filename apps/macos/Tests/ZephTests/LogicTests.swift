@@ -65,6 +65,47 @@ final class ConfigTests: XCTestCase {
         for bad in ["big", "nan", ""] { XCTAssertEqual(AppConfig.parse("ui-font-size = \(bad)").uiFontSize, 12) }
     }
 
+    func testSuggestionsFollowTerminalFontSize() {
+        let store = ConfigStore.shared
+        defer { store.zoom(by: 0) }
+        store.zoom(by: AppConfig.defaultFontSize - store.fontSize)
+        XCTAssertEqual(Theme.termFont(11).pointSize, 11, "unchanged at the default size")
+        XCTAssertEqual(SuggestionListView.rowHeight, 24)
+        store.zoom(by: 12)
+        XCTAssertEqual(Theme.termFont(11).pointSize, 22)
+        XCTAssertEqual(SuggestionListView.rowHeight, 48)
+        XCTAssertEqual(Theme.uiFont().pointSize, Theme.ui(12), "the interface keeps its own size")
+    }
+
+    func testSuggestionsPlacement() {
+        let screen = NSRect(x: 0, y: 0, width: 1000, height: 800)
+        func place(_ rows: Int, _ rowHeight: CGFloat, y: CGFloat, x: CGFloat = 100, width: CGFloat = 400) -> (frame: NSRect, visibleRows: Int) {
+            SuggestionPopup.place(rowCount: rows, rowHeight: rowHeight, chrome: 10, width: width,
+                                  anchor: NSRect(x: x, y: y, width: 1, height: 20), screen: screen)
+        }
+        let normal = place(50, 24, y: 100)
+        XCTAssertEqual(normal.visibleRows, 10)
+        XCTAssertEqual(normal.frame, NSRect(x: 92, y: 126, width: 400, height: 250))
+        XCTAssertEqual(place(3, 24, y: 100).visibleRows, 3)
+        XCTAssertEqual(place(50, 24, y: 700).frame.maxY, 694, "no room above: below")
+        let large = place(50, 72, y: 100)
+        XCTAssertLessThan(large.visibleRows, 10, "large text: fewer rows")
+        XCTAssertTrue(screen.contains(large.frame))
+        XCTAssertTrue(screen.contains(place(50, 24, y: 100, x: 900, width: 1200).frame))
+    }
+
+    func testShorterSuggestionsResetTheScroll() {
+        let list = SuggestionListView(frame: NSRect(x: 0, y: 0, width: 300, height: 250))
+        list.rows = (0..<50).map { .init(title: "command \($0)", detail: nil) }
+        list.selected = 49
+        list.scrollToSelection()
+        XCTAssertEqual(list.firstVisible, 40)
+        list.rows = [.init(title: "only one", detail: nil)]
+        list.selected = 0
+        list.scrollToSelection()
+        XCTAssertEqual(list.firstVisible, 0)
+    }
+
     func testUpdateKeepsOtherLines() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("zeph"), withIntermediateDirectories: true)

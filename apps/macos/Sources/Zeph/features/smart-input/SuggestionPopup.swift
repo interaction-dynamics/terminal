@@ -29,19 +29,35 @@ final class SuggestionPopup {
         list.rows = rows
         list.header = header
         list.selected = 0
-        let visible = min(rows.count, 10)
-        let height = CGFloat(visible) * SuggestionListView.rowHeight + 10 + (header == nil ? 0 : SuggestionListView.headerHeight)
-        let width = min(max(list.idealWidth, 260), 640)
-        var frame = NSRect(x: anchor.minX - 8, y: anchor.maxY + 6, width: width, height: height)
-        if let screen = parent.screen?.visibleFrame, frame.maxY > screen.maxY {
-            frame.origin.y = anchor.minY - height - 6   // no room above: open below
-        }
-        panel.setFrame(frame, display: true)
+        list.scrollToSelection()   // a shorter list must not keep the old scroll position
+        let place = Self.place(rowCount: rows.count, rowHeight: SuggestionListView.rowHeight,
+                               chrome: 10 + (header == nil ? 0 : SuggestionListView.headerHeight),
+                               width: min(max(list.idealWidth, Theme.term(260)), Theme.term(640)),
+                               anchor: anchor, screen: parent.screen?.visibleFrame ?? parent.frame)
+        list.visibleRows = place.visibleRows
+        panel.setFrame(place.frame, display: true)
         if !isVisible {
             parent.addChildWindow(panel, ordered: .above)
             isVisible = true
         }
         list.needsDisplay = true
+    }
+
+    /// Above the anchor, or below it when more rows fit there. Large text can
+    /// leave room for fewer than `maxRows` rows; the rest scroll.
+    static func place(rowCount: Int, rowHeight: CGFloat, chrome: CGFloat, width: CGFloat,
+                      anchor: NSRect, screen: NSRect) -> (frame: NSRect, visibleRows: Int) {
+        let gap: CGFloat = 6
+        func fit(_ room: CGFloat) -> Int {
+            min(rowCount, SuggestionListView.maxRows, max(1, Int((room - gap - chrome) / rowHeight)))
+        }
+        let above = fit(screen.maxY - anchor.maxY), below = fit(anchor.minY - screen.minY)
+        let visible = max(above, below)
+        let height = CGFloat(visible) * rowHeight + chrome
+        let width = min(width, screen.width)
+        let x = max(screen.minX, min(anchor.minX - 8, screen.maxX - width))
+        let y = above >= below ? anchor.maxY + gap : anchor.minY - height - gap
+        return (NSRect(x: x, y: y, width: width, height: height), visible)
     }
 
     func hide() {
@@ -60,30 +76,35 @@ final class SuggestionPopup {
 }
 
 final class SuggestionListView: NSView {
-    static let rowHeight: CGFloat = 24
-    static let headerHeight: CGFloat = 22
+    // Sizes at the default terminal font size; they scale with it and with zoom.
+    static var rowHeight: CGFloat { Theme.term(24) }
+    static var headerHeight: CGFloat { Theme.term(22) }
+    private static var titleFont: NSFont { Theme.current.font.withSize(Theme.term(13)) }
+    private static var detailFont: NSFont { Theme.termFont(11) }
+    static let maxRows = 10
+    /// Rows the panel has room for, at most `maxRows`.
+    var visibleRows = SuggestionListView.maxRows
     var rows: [SuggestionPopup.Row] = []
     var header: String?
     var selected = 0
     var onClick: ((Int) -> Void)?
-    private var firstVisible = 0
+    private(set) var firstVisible = 0
 
     override var isFlipped: Bool { true }
 
     var idealWidth: CGFloat {
-        let font = Theme.current.font.withSize(13)
+        let font = Self.titleFont, detailFont = Self.detailFont
         let widest = rows.prefix(50).map { row -> CGFloat in
             let t = (row.title as NSString).size(withAttributes: [.font: font]).width
-            let d = row.detail.map { ($0 as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11)]).width + 24 } ?? 0
+            let d = row.detail.map { ($0 as NSString).size(withAttributes: [.font: detailFont]).width + 24 } ?? 0
             return t + d
         }.max() ?? 0
         return widest + 40
     }
 
     func scrollToSelection() {
-        let visible = 10
         if selected < firstVisible { firstVisible = selected }
-        if selected >= firstVisible + visible { firstVisible = selected - visible + 1 }
+        if selected >= firstVisible + visibleRows { firstVisible = selected - visibleRows + 1 }
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -97,14 +118,16 @@ final class SuggestionListView: NSView {
 
         var y: CGFloat = 5
         if let header {
-            let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .medium), .foregroundColor: theme.dim]
-            (header as NSString).draw(at: NSPoint(x: 14, y: y + 4), withAttributes: attrs)
+            let attrs: [NSAttributedString.Key: Any] = [.font: Theme.termFont(11, weight: .medium), .foregroundColor: theme.dim]
+            (header as NSString).draw(at: NSPoint(x: 14, y: y + Theme.term(4)), withAttributes: attrs)
             y += Self.headerHeight
         }
-        let font = theme.font.withSize(13)
-        let end = min(rows.count, firstVisible + 10)
+        let font = Self.titleFont, detailFont = Self.detailFont
+        let rowHeight = Self.rowHeight
+        let titleY = Theme.term(4), titleHeight = Theme.term(18), detailY = Theme.term(5)
+        let end = min(rows.count, firstVisible + visibleRows)
         for i in firstVisible..<end {
-            let r = NSRect(x: 5, y: y, width: bounds.width - 10, height: Self.rowHeight)
+            let r = NSRect(x: 5, y: y, width: bounds.width - 10, height: rowHeight)
             if i == selected {
                 theme.accent.withAlphaComponent(0.22).setFill()
                 NSBezierPath(roundedRect: r, xRadius: 6, yRadius: 6).fill()
@@ -112,16 +135,16 @@ final class SuggestionListView: NSView {
             let row = rows[i]
             var detailWidth: CGFloat = 0
             if let detail = row.detail {
-                let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: theme.dim]
+                let attrs: [NSAttributedString.Key: Any] = [.font: detailFont, .foregroundColor: theme.dim]
                 let w = (detail as NSString).size(withAttributes: attrs).width
                 detailWidth = w + 16
-                (detail as NSString).draw(at: NSPoint(x: r.maxX - w - 10, y: r.minY + 5), withAttributes: attrs)
+                (detail as NSString).draw(at: NSPoint(x: r.maxX - w - 10, y: r.minY + detailY), withAttributes: attrs)
             }
             let p = NSMutableParagraphStyle()
             p.lineBreakMode = .byTruncatingMiddle
             let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: theme.foreground, .paragraphStyle: p]
-            (row.title as NSString).draw(in: NSRect(x: r.minX + 9, y: r.minY + 4, width: r.width - 18 - detailWidth, height: 18), withAttributes: attrs)
-            y += Self.rowHeight
+            (row.title as NSString).draw(in: NSRect(x: r.minX + 9, y: r.minY + titleY, width: r.width - 18 - detailWidth, height: titleHeight), withAttributes: attrs)
+            y += rowHeight
         }
     }
 
@@ -134,7 +157,7 @@ final class SuggestionListView: NSView {
 
     override func scrollWheel(with event: NSEvent) {
         let step = event.scrollingDeltaY > 0 ? -1 : (event.scrollingDeltaY < 0 ? 1 : 0)
-        firstVisible = max(0, min(max(rows.count - 10, 0), firstVisible + step))
+        firstVisible = max(0, min(max(rows.count - visibleRows, 0), firstVisible + step))
         needsDisplay = true
     }
 }

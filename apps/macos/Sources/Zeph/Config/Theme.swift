@@ -46,6 +46,18 @@ struct Theme {
         .systemFont(ofSize: ui(size), weight: weight)
     }
 
+    /// Scales a length designed for the default terminal font size (12 pt) to the
+    /// current one, zoom included: for chrome that belongs to the terminal
+    /// (prompt line, suggestions). On half points, like `ui`.
+    static func term(_ length: CGFloat) -> CGFloat {
+        (length * CGFloat(ConfigStore.shared.fontSize / AppConfig.defaultFontSize) * 2).rounded() / 2
+    }
+
+    /// System font for that chrome; `size` is the size at the default setting.
+    static func termFont(_ size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
+        .systemFont(ofSize: term(size), weight: weight)
+    }
+
     static var current = Theme.make()
 
     static func make() -> Theme {
