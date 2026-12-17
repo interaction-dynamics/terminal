@@ -16,8 +16,8 @@ way as the Work Productivity menu bar app (ADR 0055).
    pair. The public key goes to `Resources/update-public-key.txt`
    (committed); the private key goes to the `UPDATE_SIGNING_KEY` GitHub secret,
    with a copy in `~/.config/terminal-release/` to keep somewhere safe.
-2. Each push to `master` that changes `apps/macos` (or `mise.toml`, or the
-   workflow), or a run started by hand from the Actions tab, runs
+2. Each push to `master` that changes `apps/macos` (Markdown aside) or the
+   workflow, or a run started by hand from the Actions tab, runs
    `.github/workflows/macos-release.yml`: it builds libghostty (cached), runs
    the tests, builds the app with version `<major>.<minor>.<run number>`
    (`bun scripts/bundle.ts --version`), zips and signs it
@@ -29,6 +29,12 @@ way as the Work Productivity menu bar app (ADR 0055).
 4. `major.minor` is `DEV_VERSION` in `scripts/bundle.ts`; bump it to start a
    new series. The patch counts workflow runs, so it jumps.
 5. Re-running a run reuses its tag and replaces the files.
+
+Asked by Thibault (2026-12-16): "do not release when it updates only the
+website". A merge that leaves the app itself unchanged publishes nothing:
+website files, Markdown in `apps/macos` (specs, READMEs, release notes), and
+`mise.toml`, which also pins the website's Node and Bun. After a change to the
+Zig pin alone, start the workflow by hand.
 
 Builds are for Apple silicon (libghostty is built for the runner's arch).
 
