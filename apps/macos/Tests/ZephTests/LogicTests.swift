@@ -340,6 +340,73 @@ final class ClaudeCodeTests: XCTestCase {
     }
 }
 
+final class FileDropTests: XCTestCase {
+    private var pasteboard: NSPasteboard!
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        pasteboard = NSPasteboard.withUniqueName()
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() {
+        pasteboard.releaseGlobally()
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func drop(_ urls: [URL]) -> [String]? {
+        pasteboard.clearContents()
+        pasteboard.writeObjects(urls as [NSURL])
+        var paths: [String]?
+        XCTAssertTrue(FileDrop.canRead(pasteboard))
+        XCTAssertTrue(FileDrop.read(pasteboard) { paths = $0 })
+        return paths
+    }
+
+    func testEscape() {
+        XCTAssertEqual(ShellPath.escape("/tmp/a.png"), "/tmp/a.png")
+        XCTAssertEqual(ShellPath.escape("/tmp/Screenshot 1 (2).png"), "/tmp/Screenshot\\ 1\\ \\(2\\).png")
+        XCTAssertEqual(ShellPath.escape("/tmp/été's.png"), "/tmp/été\\'s.png")
+        // Control characters never reach the shell or the program as such.
+        XCTAssertEqual(ShellPath.escape("/tmp/a\nb'\u{1B}.png"), "$'/tmp/a\\012b\\'\\033.png'")
+    }
+
+    func testFilesKeepTheirPathAndOrder() {
+        let urls = ["b.png", "a b.png"].map { dir.appendingPathComponent($0) }
+        XCTAssertEqual(drop(urls), urls.map(\.path))
+    }
+
+    func testShortLivedFileIsCopied() throws {
+        // Like the floating screenshot thumbnail's file.
+        let source = dir.appendingPathComponent("TemporaryItems/NSIRD_screencaptureui_x/Screenshot 1.png")
+        try FileManager.default.createDirectory(at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("png".utf8).write(to: source)
+        let path = try XCTUnwrap(drop([source])?.first)
+        try FileManager.default.removeItem(at: source)
+        defer { try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        XCTAssertTrue(path.hasPrefix(FileDrop.folder.path))
+        XCTAssertTrue(path.hasSuffix("/Screenshot 1.png"))
+        XCTAssertEqual(FileManager.default.contents(atPath: path), Data("png".utf8))
+    }
+
+    func testTextAndLinksAreNotFiles() {
+        pasteboard.clearContents()
+        pasteboard.writeObjects([NSURL(string: "https://example.com/a.png")!, "text" as NSString])
+        XCTAssertFalse(FileDrop.canRead(pasteboard))
+        XCTAssertFalse(FileDrop.read(pasteboard) { _ in XCTFail("no file") })
+    }
+
+    func testInsertWord() {
+        let view = SmartTextView()
+        view.insertWord("/tmp/a.png")
+        XCTAssertEqual(view.string, "/tmp/a.png ")
+        view.text = "claude"
+        view.insertWord("/tmp/a.png")
+        XCTAssertEqual(view.string, "claude /tmp/a.png ")
+    }
+}
+
 final class UpdateTests: XCTestCase {
     func testVersionOrder() {
         XCTAssertTrue(Version.isNewer("0.10.0", than: "0.9.3"))

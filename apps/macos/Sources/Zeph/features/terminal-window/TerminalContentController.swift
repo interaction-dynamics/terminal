@@ -59,6 +59,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
         root.addSubview(menuButton)
         updateBanner.onVisibilityChange = { [weak self] in self?.root.needsLayout = true }
         input.textView.smartDelegate = self
+        root.onDropFiles = { [weak self] pasteboard in self?.dropFiles(from: pasteboard) ?? false }
         tabBar.onSelect = { [weak self] i in self?.select(i) }
         tabBar.onClose = { [weak self] i in self?.closeTab(at: i) }
         tabBar.onNew = { [weak self] in self?.newTab() }

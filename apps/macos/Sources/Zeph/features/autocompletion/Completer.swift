@@ -111,20 +111,11 @@ final class Completer {
             var isDir: ObjCBool = false
             FileManager.default.fileExists(atPath: (base as NSString).appendingPathComponent(name), isDirectory: &isDir)
             if foldersOnly && !isDir.boolValue { continue }
-            let rep = typedDir + escape(name) + (isDir.boolValue ? "/" : " ")
+            let rep = typedDir + ShellPath.escape(name) + (isDir.boolValue ? "/" : " ")
             out.append(Completion(replacement: rep, display: name + (isDir.boolValue ? "/" : ""), kind: isDir.boolValue ? .folder : .file))
             if out.count >= 300 { break }
         }
         return out
-    }
-
-    private func escape(_ name: String) -> String {
-        var s = ""
-        for c in name {
-            if " '\"()&;|<>$`\\!*?[]#~".contains(c) { s.append("\\") }
-            s.append(c)
-        }
-        return s
     }
 
     // MARK: Commands on $PATH

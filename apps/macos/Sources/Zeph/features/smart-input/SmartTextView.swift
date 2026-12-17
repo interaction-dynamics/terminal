@@ -15,6 +15,8 @@ protocol SmartTextViewDelegate: AnyObject {
     func smartTextDidChange(_ view: SmartTextView)
     /// ⌘⌫ while the history popup is open. Returns true if an entry was deleted.
     func smartTextDeleteHistoryEntry(_ view: SmartTextView) -> Bool
+    /// Files were dropped on the box. Returns true if they were taken.
+    func smartText(_ view: SmartTextView, didDropFiles pasteboard: NSPasteboard) -> Bool
 }
 
 /// The native text box that replaces the shell's line editor at the prompt
@@ -185,6 +187,41 @@ final class SmartTextView: NSTextView {
     override func setSelectedRange(_ charRange: NSRange, affinity: NSSelectionAffinity, stillSelecting: Bool) {
         super.setSelectedRange(charRange, affinity: affinity, stillSelecting: stillSelecting)
         needsDisplay = true
+    }
+
+    // MARK: Dropped files
+
+    /// Inserts a word at the cursor, set apart from the text around it.
+    func insertWord(_ word: String) {
+        let range = selectedRange()
+        let before = (string as NSString).substring(to: range.location)
+        let gap = before.last.map { !$0.isWhitespace } ?? false
+        insertText((gap ? " " : "") + word + " ", replacementRange: range)
+    }
+
+    // NSTextView handles dropped text; files go to the delegate, which escapes their paths.
+    override var acceptableDragTypes: [NSPasteboard.PasteboardType] { super.acceptableDragTypes + FileDrop.types }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        FileDrop.canRead(sender.draggingPasteboard) ? .copy : super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        FileDrop.canRead(sender.draggingPasteboard) ? .copy : super.draggingUpdated(sender)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        FileDrop.canRead(sender.draggingPasteboard) || super.prepareForDragOperation(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard FileDrop.canRead(sender.draggingPasteboard) else { return super.performDragOperation(sender) }
+        return smartDelegate?.smartText(self, didDropFiles: sender.draggingPasteboard) ?? false
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {
+        if let sender, FileDrop.canRead(sender.draggingPasteboard) { return }
+        super.concludeDragOperation(sender)
     }
 
     // MARK: Ghost text

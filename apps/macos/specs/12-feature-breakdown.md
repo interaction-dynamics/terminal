@@ -43,6 +43,7 @@ Migration order, top to bottom (fewest dependencies first).
 | 7   | Settings        | `features/settings`      | friedrith  | The Settings tab: native controls that write the config file             | shell-choice, hotkey-window, updates           | [x]  |
 | 8   | Onboarding      | `features/onboarding`    | friedrith  | First-launch window: welcome, theme, shell, hotkey window, done          | settings, shell-choice, hotkey-window          | [x]  |
 | 9   | Terminal window | `features/terminal-window`| friedrith | Normal windows and the content every window shows (tabs, terminal, input, menu) | tabs, smart-input, settings, updates          | [x]  |
+| 10  | File drop       | `features/file-drop`     | friedrith  | Drag files and screenshots into the terminal or the input box to insert their path | — | [x]  |
 
 ### Shell choice
 
@@ -99,6 +100,10 @@ Decisions: borderless animated window, five steps, shown once (spec 11).
 - `Windows/*.swift` → `features/terminal-window/`
 - `App/AboutWindow.swift` → `features/terminal-window/AboutWindow.swift` (opened from the window's menu button and the app menu)
 
+### File drop
+
+- New on 2026-12-16 (`FileDrop.swift`); used by the smart input and the terminal window.
+
 ## Shared code
 
 Stays outside `features/`:
@@ -108,6 +113,7 @@ Stays outside `features/`:
 - `Config/` (`AppConfig`, `ConfigWatcher`, `Theme`): global config and theme, read by every feature.
 - `Git/GitInfo.swift`: used by tabs, smart input and autocompletion.
 - `FlippedView` (in `Settings/SettingsView.swift`, used by settings and onboarding) → `Shared/FlippedView.swift`.
+- `Shared/ShellPath.swift`: path escaping, used by autocompletion and file drop.
 
 ## CI
 
