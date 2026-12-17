@@ -178,6 +178,39 @@ extension TerminalContentController {
         return true
     }
 
+    // MARK: Dropped files (specs/04-smart-input.md)
+
+    func smartText(_ view: SmartTextView, didDropFiles pasteboard: NSPasteboard) -> Bool {
+        dropFiles(from: pasteboard)
+    }
+
+    /// Inserts the paths of dropped files where the keyboard goes, and takes the keyboard.
+    func dropFiles(from pasteboard: NSPasteboard) -> Bool {
+        guard !settingsActive, let s = active else { return false }
+        let taken = FileDrop.read(pasteboard) { [weak self, weak s] paths in
+            guard let self, let s else { return }
+            self.insert(paths: paths, into: s)
+        }
+        if taken {
+            NSApp.activate(ignoringOtherApps: true)
+            root.window?.makeKeyAndOrderFront(nil)
+            focusActive()
+        }
+        return taken
+    }
+
+    /// The tab may have changed state, or be in the background, when a promised file arrives.
+    private func insert(paths: [String], into s: Session) {
+        let words = paths.map(ShellPath.escape).joined(separator: " ")
+        if !s.acceptsInput || !ConfigStore.shared.config.smartInput {
+            s.surface.paste(words)
+        } else if s === active {
+            input.textView.insertWord(words)
+        } else {
+            s.draft += (s.draft.isEmpty ? "" : " ") + words + " "
+        }
+    }
+
     func hidePopup() {
         popup.hide()
         popupMode = .none
