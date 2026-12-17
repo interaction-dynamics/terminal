@@ -14,6 +14,8 @@ final class ContentRootView: NSView {
     weak var banner: UpdateBanner?
     /// Height of the title strip; 0 when the dropdown's sidebar takes the top.
     private var titleHeight: CGFloat = Theme.tabBarHeight
+    /// Files were dropped on the terminal or around the input box. Returns true if they were taken.
+    var onDropFiles: ((NSPasteboard) -> Bool)? { didSet { registerForDraggedTypes(FileDrop.types) } }
 
     override var isFlipped: Bool { true }
 
@@ -69,6 +71,26 @@ final class ContentRootView: NSView {
         }
         terminal?.frame = NSRect(x: body.minX, y: body.minY, width: body.width, height: max(0, body.height - inputH))
         needsDisplay = true
+    }
+
+    // MARK: Dropped files
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { dropOperation(sender) }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { dropOperation(sender) }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        onDropFiles?(sender.draggingPasteboard) ?? false
+    }
+
+    /// Only the terminal and the input area take files, not the tabs or the Settings tab.
+    private func dropOperation(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let point = convert(sender.draggingLocation, from: nil)
+        let target = [terminal, input].contains { view in
+            guard let view, !view.isHidden else { return false }
+            return view.frame.contains(point)
+        }
+        let settingsShown = settings.map { !$0.isHidden } ?? false
+        return target && !settingsShown && FileDrop.canRead(sender.draggingPasteboard) ? .copy : []
     }
 
     override func draw(_ dirtyRect: NSRect) {

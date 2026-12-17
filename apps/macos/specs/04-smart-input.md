@@ -43,6 +43,25 @@ integration, the app behaves like a plain terminal.
 - Standard macOS text features for free: input methods, accents, emoji
   picker, spell check off
 
+## Dropping files
+
+Drag a file (a screenshot, an image, a folder…) onto the terminal or the input
+box to insert its path, so programs like Claude Code can attach it.
+
+- **Where it goes** follows the keyboard (see [States](#states)): the input box
+  at the cursor while the shell waits for a command, else the program, as a
+  bracketed paste. Nothing is run.
+- Paths are absolute and escaped for the shell; several files are separated by
+  spaces.
+- **Sources:** files (Finder, Desktop) and promised files (apps that write the
+  file only once it is dropped). Promised files go to a new folder in the
+  system's temporary directory, which macOS cleans up.
+- The floating screenshot thumbnail hands over a file in macOS's own temporary
+  items, which may disappear after the drop: it is copied to that same folder
+  first.
+- A drop gives Zeph the keyboard. The Settings tab, the tabs and the title
+  strip don't take drops.
+
 ## Sending the command
 
 - On Enter, send the text using **bracketed paste**, then a carriage return,
