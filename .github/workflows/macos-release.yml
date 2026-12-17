@@ -12,9 +12,13 @@ name: Release macOS App
 on:
   push:
     branches: [master]
+    # Only what can change the app. Left out on purpose:
+    # - Markdown (specs, READMEs, release notes): a website change often updates it too.
+    # - mise.toml: it also pins the website's Node and Bun. After a change to the Zig pin alone,
+    #   start this workflow by hand.
     paths:
       - apps/macos/**
-      - mise.toml
+      - '!apps/macos/**/*.md'
       - .github/workflows/macos-release.yml
   workflow_dispatch:
 

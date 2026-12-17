@@ -28,6 +28,7 @@ Chosen options: "every push to `master` that changes `apps/macos`" and "`major.m
 
 - `.github/workflows/macos-release.yml` replaces `macos-build.yml` and `release.yml`: tests, `bun scripts/bundle.ts --version`, `bun scripts/release-package.ts` (zip + Ed25519 signature), then `gh release create v<major>.<minor>.<run>` on the merged commit, marked latest.
 - The notes are `apps/macos/release-notes.md` (install steps, version and SHA-256 filled in) followed by GitHub's generated list of merged pull requests.
+- Since 2026-12-16 the path filter leaves out Markdown in `apps/macos` and `mise.toml`, because website changes touch both without changing the app: v0.1.4 was released for a website FAQ fix that also updated the app's spec and release notes, and `mise.toml` pins the website's Node and Bun.
 - Re-running a workflow run reuses its tag and replaces the files.
 - Bump `major` or `minor` in `DEV_VERSION` to start a new series; the patch keeps counting runs.
 
@@ -36,6 +37,7 @@ Chosen options: "every push to `master` that changes `apps/macos`" and "`major.m
 - Good, because the downloadable app, the website's download link and every installed copy (through the in-app updater) follow `master`.
 - Good, because releasing needs no manual step and no commit back to `master`.
 - Bad, because every app change ships to installed copies at once: there is no separate stable channel any more.
+- Bad, because a change to the Zig pin alone, or to the release notes, only ships with the next app change or a run started by hand.
 - Bad, because patch numbers jump (they count workflow runs, not app changes).
 - Bad, because the workflow fails until the `UPDATE_SIGNING_KEY` secret and `Resources/update-public-key.txt` exist (`bun scripts/release-keys.ts --set-secret`).
 - Bad, because the app is ad-hoc signed and not notarized: users still confirm the first launch.
