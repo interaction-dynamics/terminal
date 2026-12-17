@@ -35,10 +35,10 @@ final class PromptLineView: NSView {
         // chips take what is left (the folder is truncated from the start).
         var right = bounds.width
         if let hint {
-            let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: theme.dim]
-            let w = (hint as NSString).size(withAttributes: attrs).width
-            right -= w
-            (hint as NSString).draw(at: NSPoint(x: right, y: (bounds.height - 13) / 2), withAttributes: attrs)
+            let attrs: [NSAttributedString.Key: Any] = [.font: Theme.termFont(11), .foregroundColor: theme.dim]
+            let size = (hint as NSString).size(withAttributes: attrs)
+            right -= size.width
+            (hint as NSString).draw(at: NSPoint(x: right, y: (bounds.height - size.height) / 2), withAttributes: attrs)
             right -= 12
         }
 
