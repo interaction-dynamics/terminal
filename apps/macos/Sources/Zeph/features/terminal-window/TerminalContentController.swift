@@ -193,7 +193,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
     func refresh() {
         var items = sessions.enumerated().map { i, s in
             TabBarView.Item(label: s.label, detail: s.displayDirectory, active: !settingsActive && i == activeIndex, bell: bells.contains(s.id),
-                           color: s.color?.color, pinned: s.pinned, hasMenu: true)
+                           color: s.color?.color, pinned: s.pinned, claudeCode: s.runsClaudeCode, hasMenu: true)
         }
         if settingsOpen {
             items.append(TabBarView.Item(label: "Settings", active: settingsActive, bell: false, symbol: "gearshape"))

@@ -13,6 +13,8 @@ final class TabBarView: NSView {
         /// Colour the user gave the tab.
         var color: NSColor?
         var pinned = false
+        /// Claude Code runs in the tab: its icon goes before the label.
+        var claudeCode = false
         /// Shell tabs have the ⋮ menu (pin, rename, colour, new window); Settings doesn't.
         var hasMenu = false
     }
@@ -109,6 +111,10 @@ final class TabBarView: NSView {
             if item.pinned {
                 TabGlyph.pin(at: NSPoint(x: r.minX + 9, y: r.midY), color: color)
                 textX = max(textX, r.minX + Theme.ui(22))
+            }
+            if item.claudeCode {
+                let x = r.minX + (item.pinned ? Theme.ui(22) : 9)
+                textX = max(textX, x + TabGlyph.claudeCode(at: NSPoint(x: x, y: r.midY)) + 5)
             }
             let h = Theme.ui(16)
             (label as NSString).draw(in: NSRect(x: textX, y: r.minY + (r.height - h) / 2, width: max(0, r.maxX - inset - textX), height: h), withAttributes: attrs)

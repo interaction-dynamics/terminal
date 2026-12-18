@@ -127,6 +127,9 @@ final class TabSidebarView: NSView {
             if item.pinned {
                 x += TabGlyph.pin(at: NSPoint(x: x, y: midY), color: item.active ? theme.foreground : theme.dim) + 5
             }
+            if item.claudeCode {
+                x += TabGlyph.claudeCode(at: NSPoint(x: x, y: midY)) + 6
+            }
             if let name = item.symbol, let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) {
                 let symbol = image.withSymbolConfiguration(.init(pointSize: Theme.ui(12), weight: .regular)) ?? image
                 let size = symbol.size
