@@ -1,6 +1,6 @@
 {
   "sources": {
-    "ship-it": "a60ff0aef4f4466112896f256be9b6a393bb177c"
+    "ship-it": "58c3a0c90bbdf387078f7f9b06d0a55a2f69ceb1"
   },
   "files": {
     ".agents/rules/conventional-commits.md": {
