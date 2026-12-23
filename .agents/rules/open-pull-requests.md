@@ -11,7 +11,7 @@ ask for it.**
 1. Commit, run the repository's pre-push steps (`AGENTS.md` lists them), and push the
    branch.
 2. If the branch has no open pull request, open one: a Conventional Commit title
-   (`conventional-commit-pr` skill) and a description that follows the repository's
+   (`conventional-commits` rule) and a description that follows the repository's
    template and pull request rules. Open it as a draft while the work or its checks are not
    finished, or when your environment asks for drafts.
 3. If the branch already has an open pull request, push to it and update its description.

@@ -68,7 +68,9 @@ before the feature work and reviewed alone:
    - the dashboard's `spec` (or `requirements`) replaces the file as a whole;
    - a feature only the dashboard has gets `specs/NNN-<slug>/spec.md` with its spec (the
      next free number), and its `roadmap.json` entry where the file is written by hand
-     (`project-catalog` skill when the repository has it).
+     (`project-catalog` skill when the repository has it). It is often a client's feature
+     request the team moved out of the `requests` domain: write its `requirements` too.
+     A request still in `requests` is never listed: the code gets no `requests` domain.
    - `roadmap.json` generated from the specs (a `roadmap` script in `package.json`): edit
      what the generator reads, never the generated file, then regenerate it.
 3. Run the repository's catalog checks and formatter (for example

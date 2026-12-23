@@ -28,7 +28,8 @@ From the prompt or the developer's message: the **team**, **project**, **domain*
    `plan.md` links to.
 4. Check it is ready:
    - The version is at `architecture` (done) or already at `development`.
-   - No question is `to-validate` or `open` (`list_questions`).
+   - No question is `to-validate` or `open` (`list_questions`), including those the spec
+     lists under `## Questions Asked in Other Features` (read on their home feature).
 
    If not, say what is missing and offer `advance-feature` instead.
    Build anyway only when the developer says so explicitly, and list what is skipped in the

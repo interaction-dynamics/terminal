@@ -116,7 +116,7 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 This project ships with pre-configured rules and skills for AI coding assistants (Claude Code, Cursor, etc.).
 
 - **`.agents/rules/`** — coding conventions the agent must follow (commits, architecture, Next.js, UI, etc.)
-- **`.agents/skills/`** — step-by-step procedures the agent can invoke (`hexagonal-adapters`, `conventional-commit-pr`, `rebrand-project`, `client-changelog`, `design-taste-frontend`)
+- **`.agents/skills/`** — step-by-step procedures the agent can invoke (`hexagonal-adapters`, `rebrand-project`, `client-changelog`, `design-taste-frontend`)
 - **`.agents/hooks/`** — pre-push checks (format, lint, commitlint, and build, type check and unit tests for affected packages) run in parallel before every `git push`
 - **`.claude/`** — Claude Code session configuration (permissions, hooks, launch targets)
 
