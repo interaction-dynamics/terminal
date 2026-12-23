@@ -1,0 +1,11 @@
+{
+  "sources": { "ship-it": "*" },
+  "exclude": [
+    "hexagonal-adapters",
+    "design-system",
+    "use-design-system",
+    "extend-design-system",
+    "review-visual-changes"
+  ],
+  "format": "bunx oxfmt"
+}

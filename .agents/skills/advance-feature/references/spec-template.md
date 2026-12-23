@@ -127,9 +127,10 @@
 <!--
   Kind: specification (the client answers, once a developer validated it), architecture or
   ux (developers answer). A missing Kind means specification. IDs are unique across the
-  project's specs; a question that blocks several features keeps one ID and has a row in each
-  spec it blocks. Move a row to Clarifications (specification), ux.md (ux) or plan.md
-  (architecture) once it is answered.
+  project's specs. Ask each question once: a question another spec already asks stays in that
+  spec and goes under "Questions Asked in Other Features" below, never here (the dashboard
+  reads this table as this feature's questions). Move a row to Clarifications (specification),
+  ux.md (ux) or plan.md (architecture) once it is answered.
   A spec from /business:write-spec calls this section "Questions for the Client" and has no Kind
   column: rename the heading and add the column (its rows are specification questions).
 -->
@@ -137,3 +138,16 @@
 | ID   | Kind          | Question             | Blocks                 | Suggested default             |
 | ---- | ------------- | -------------------- | ---------------------- | ----------------------------- |
 | Q[n] | specification | [One clear question] | [User Story 1, FR-004] | [What we assume if no answer] |
+
+## Questions Asked in Other Features _(include if this feature waits on a question another spec asks)_
+
+<!--
+  Questions this feature needs answered but another spec already asks (its home, see the
+  feature-stages rule). They block this feature's stage of their kind like its own questions;
+  read their state on the home feature. Never copy them into Open Questions above. Once one is
+  answered, add a Clarifications entry naming the home spec and take its row out.
+-->
+
+| ID   | Asked in     | Question                          | Blocks here |
+| ---- | ------------ | --------------------------------- | ----------- |
+| Q[m] | [NNN-<slug>] | [The question, as it reads there] | [FR-002]    |

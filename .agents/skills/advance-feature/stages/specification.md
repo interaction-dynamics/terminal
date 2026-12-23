@@ -1,28 +1,21 @@
----
-name: write-specification
-description: Write a feature's GitHub Spec Kit spec.md from its requirements.md, following the Interaction Dynamics spec convention — a Source on every story and FR (an R-number, or "proposed" for what the team adds), the four feature tests, the product vision, best practices, edge cases, accessibility, security and privacy the client did not ask for, Qn questions with a suggested default and a Kind — and check it with the quality checklist.
-when_to_use: The `advance-feature` skill runs it while a feature version is at the `specification` stage. Also when the user asks to "write the spec", "specify" or "turn the requirements into a spec" for a feature.
-user-invocable: true
----
-
 # Write the specification
 
 The `specification` stage says what the feature does, completely enough to design and plan
 it: what the client asked for, plus what a good product needs that they did not think to
 ask.
-Follow the `feature-stages` rule ([feature-stages.md](../../rules/feature-stages.md)).
+Follow the `feature-stages` rule ([feature-stages.md](../../../rules/feature-stages.md)).
 
-This skill follows the Interaction Dynamics spec convention, the one `/business:write-spec`
+This stage follows the Interaction Dynamics spec convention, the one `/business:write-spec`
 (business plugin, `write-spec/references/convention.md`) applies to a whole client request
 before the sale: its §4 (what a feature and a domain are), §5 (spec rules) and §8 (quality
 checklist).
-A spec written by `write-spec` is a valid starting point: this skill completes it rather
+A spec written by `write-spec` is a valid starting point: this stage completes it rather
 than rewriting it.
 The rules it needs are summarized below, so the repository does not need the plugin.
 
 ## Inputs
 
-- `specs/NNN-<slug>/requirements.md` (`gather-requirements` skill). Without it, run that
+- `specs/NNN-<slug>/requirements.md` ([requirements stage](requirements.md)). Without it, run that
   stage first, or its "extract from an existing spec" part when the spec already exists.
 - The existing `spec.md` if there is one, and the feature on the dashboard (`get_feature`):
   its answered questions, decisions and versions.
@@ -64,7 +57,7 @@ it changes `roadmap.json` and the other specs.
 ## 2. Write `spec.md`
 
 Write `specs/NNN-<slug>/spec.md` from
-[references/spec-template.md](references/spec-template.md): Spec Kit sections and order,
+[../references/spec-template.md](../references/spec-template.md): Spec Kit sections and order,
 every header line filled, the HTML comments removed, optional sections that do not apply
 removed (never "N/A").
 
@@ -132,9 +125,16 @@ Put every question in `## Open Questions` with its `Kind`:
   the `ux` stage).
 - `architecture`: how it is built, for developers (blocks only the `architecture` stage).
 
-Mark the spot with `[NEEDS CLARIFICATION: Q<n> <short question>]`, fill
-`Suggested default`, and register each new question with `add_question` on every feature it
-blocks (skip the IDs `list_questions` already returns).
+Ask each question once (`feature-stages` rule, "Ask each question once"): before adding a
+row, look for the same decision in every spec of `specs/` and in `list_questions` for the
+whole project.
+If it was answered, fold the answer in instead of asking.
+If another spec already asks it, list it under `## Questions Asked in Other Features` with the
+spec it is asked in, and mark the spot `[NEEDS CLARIFICATION: Q<n> (asked in NNN-<slug>) …]`.
+
+Mark the spot of each new question with `[NEEDS CLARIFICATION: Q<n> <short question>]`, fill
+`Suggested default`, and register it with `add_question` on this feature only (skip the IDs
+`list_questions` already returns).
 Fold answered questions in as the `feature-stages` rule says (`## Clarifications`, then the
 FRs they change), and take their rows out of the table.
 
@@ -182,6 +182,7 @@ passes:
 - [ ] Every R-section of requirements.md is covered by an FR or listed in Out of Scope
 - [ ] Every `proposed` item that affects price or scope has a question (Q-id)
 - [ ] Every question has a Kind and a suggested default
+- [ ] No question asks again what another spec asks or already had answered
 - [ ] Depends on lists only lower-numbered features, and the rules relied on are restated
 - [ ] Feature passes the four feature tests (shippable alone, switchable, measurable, valuable) and has 1–3 stories
 - [ ] Feature Flag & Experiment is filled (flag key, Core or not, behaviour when off, primary metric), with the hypothesis and guardrail metric only if `"experiments": true` in roadmap.json
@@ -206,6 +207,7 @@ passes:
 - A requirement of `requirements.md` that no FR covers and `Out of Scope` does not mention.
 - A `specification` question about code or screens (it would reach the client), or a
   low-impact gap asked instead of assumed.
+- A question that another spec already asks, or that was already answered, asked again.
 - Technology, component, table or library names in the spec.
 - An A/B hypothesis in a project whose `roadmap.json` does not set `"experiments": true`.
 - A silent scope increase the client never approved.

@@ -1,17 +1,10 @@
----
-name: plan-architecture
-description: Write a feature's Spec Kit plan.md — data model, API, adapters, migrations, project structure and tests — from its spec and ux.md, record a decision record for each new technical choice in the repository's decisions folder and on the dashboard, and raise architecture questions for developers.
-when_to_use: The `advance-feature` skill runs it while a feature version is at the `architecture` stage. Also when the user asks to "plan the architecture", "write the plan" or "write plan.md" for a feature.
-user-invocable: true
----
-
 # Plan the architecture
 
 The `architecture` stage says how the feature is built, precisely enough that development
 only has to follow the plan.
 It is the last stage an agent completes on its own: after it, the feature waits for a
 developer.
-Follow the `feature-stages` rule ([feature-stages.md](../../rules/feature-stages.md)).
+Follow the `feature-stages` rule ([feature-stages.md](../../../rules/feature-stages.md)).
 
 ## Inputs
 
@@ -53,7 +46,7 @@ Note every place the plan must follow an existing pattern, and every place it ca
 ## 2. Write `plan.md`
 
 Write `specs/NNN-<slug>/plan.md` from
-[references/plan-template.md](references/plan-template.md), in the Spec Kit plan structure:
+[../references/plan-template.md](../references/plan-template.md), in the Spec Kit plan structure:
 
 - **Data model**: entities first, persistence second, following the repository's rules for
   both. Name each migration and how it stays safe while the previous release still runs.
@@ -90,7 +83,10 @@ A choice already settled by an existing record or rule needs no new record: cite
 
 A choice developers should make (two sound designs, a trade-off on cost or risk, a rule to
 bend) is an `architecture` question: add it to the spec's `## Open Questions` with `Kind`
-`architecture`, a suggested default, and register it with `add_question`.
+`architecture`, a suggested default, and register it with `add_question` on this feature.
+Ask each question once (`feature-stages` rule): if another spec already asks the same
+choice, or it was already answered for another feature, refer to it under
+`## Questions Asked in Other Features` or fold its answer in, instead of adding a row.
 Write the decision record for the suggested default with status `proposed`, and update it
 when the answer comes.
 
@@ -102,7 +98,7 @@ their rows out of the spec's table.
 - Commit `docs(<slug>): plan the architecture`.
 - `advance-feature` stops here once no `architecture` question is `to-validate` or `open`:
   the version stays at `architecture`, ready for a developer to start `build-feature`.
-  Never move it into `development` and never write the feature's code in this skill.
+  Never move it into `development` and never write the feature's code in this stage.
 
 ## Red flags
 
@@ -111,3 +107,4 @@ their rows out of the spec's table.
 - An FR or a screen state with no test in the plan.
 - A migration that breaks the code still live during the deploy.
 - Feature code written during the `architecture` stage.
+- An `architecture` question another feature already asks or had answered, asked again.
