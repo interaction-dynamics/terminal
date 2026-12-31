@@ -5,7 +5,8 @@
 //   bun scripts/bundle.ts --open     # build, then launch it
 //   bun scripts/bundle.ts --version 0.2.0
 //                                    # release build: that version, and the
-//                                    # in-app updater on (specs/10-updates.md)
+//                                    # in-app updater on (specs/10-updates.md);
+//                                    # 0.2.0-rc.1 for a release candidate
 //
 // Needs libghostty first: `bun scripts/build-libghostty.ts`.
 // The bundle is signed ad hoc, so it runs on this Mac only.
@@ -29,11 +30,13 @@ const open = process.argv.includes("--open");
 const config = debug ? "debug" : "release";
 const versionArg = process.argv.indexOf("--version");
 const releaseVersion = versionArg > 0 ? process.argv[versionArg + 1] : undefined;
-if (releaseVersion !== undefined && !/^\d+\.\d+\.\d+$/.test(releaseVersion)) {
-  console.error("--version needs major.minor.patch, e.g. 0.2.0");
+if (releaseVersion !== undefined && !/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(releaseVersion)) {
+  console.error("--version needs major.minor.patch, e.g. 0.2.0, or 0.2.0-rc.1");
   process.exit(1);
 }
 const VERSION = releaseVersion ?? DEV_VERSION;
+// macOS only takes numbers here; the "-rc.1" shows in the version users see.
+const BUILD_VERSION = VERSION.replace(/-rc\.\d+$/, "");
 
 const ghosttyShare = join(root, "Vendor", "ghostty", "share");
 if (!existsSync(join(root, "Vendor", "ghostty", "GhosttyKit.xcframework"))) {
@@ -80,7 +83,7 @@ await writeFile(
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>${VERSION}</string>
+  <key>CFBundleVersion</key><string>${BUILD_VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>${MIN_MACOS}</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>

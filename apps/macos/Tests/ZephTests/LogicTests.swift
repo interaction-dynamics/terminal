@@ -465,6 +465,22 @@ final class UpdateTests: XCTestCase {
         XCTAssertFalse(Version.isNewer("0.1.9", than: "0.2.0"))
     }
 
+    func testReleaseCandidates() throws {
+        // An installed candidate gets its own release or a later one, nothing older.
+        XCTAssertTrue(Version.isNewer("0.1.11", than: "0.1.11-rc.1"))
+        XCTAssertTrue(Version.isNewer("0.1.12", than: "0.1.11-rc.1"))
+        XCTAssertFalse(Version.isNewer("0.1.10", than: "0.1.11-rc.1"))
+        XCTAssertFalse(Version.isNewer("0.1.11-rc.1", than: "0.1.11-rc.1"))
+        // A candidate is never offered: GitHub marks it as a pre-release, and it has no signature.
+        func candidate(prerelease: Bool, signed: Bool) -> Data {
+            let names = ["Zeph-0.1.11-rc.1.zip"] + (signed ? ["Zeph-0.1.11-rc.1.zip.sig"] : [])
+            let assets = names.map { #"{"name": "\#($0)", "browser_download_url": "https://example.com/\#($0)"}"# }
+            return Data(#"{"tag_name": "v0.1.11-rc.1", "prerelease": \#(prerelease), "assets": [\#(assets.joined(separator: ","))]}"#.utf8)
+        }
+        XCTAssertNil(try Release.parse(candidate(prerelease: true, signed: true)))
+        XCTAssertNil(try Release.parse(candidate(prerelease: false, signed: false)))
+    }
+
     func testParseRelease() throws {
         let json = """
         {"tag_name": "v0.3.0", "body": "Notes", "draft": false, "prerelease": false, "assets": [
