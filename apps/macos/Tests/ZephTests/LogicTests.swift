@@ -497,6 +497,48 @@ final class UpdateTests: XCTestCase {
         XCTAssertNil(try Release.parse(Data(#"{"tag_name": "v0.3.0", "assets": [{"name": "Zeph-0.3.0.zip", "browser_download_url": "https://x/y"}]}"#.utf8)))
     }
 
+    func testReleaseNotesRenderMarkdown() {
+        let notes = ReleaseNotes.render("""
+        Built from `master`.
+
+        ## Install
+
+        1. Download **Zeph.zip**.
+        2. Either:
+           - Click **Done**; or
+           - Run `xattr`.
+
+           Then open it.
+
+        * a change in https://example.com/pull/1
+        """)
+        XCTAssertEqual(notes.string, """
+        Built from master.
+        Install
+        1.\tDownload Zeph.zip.
+        2.\tEither:
+        •\tClick Done; or
+        •\tRun xattr.
+        Then open it.
+        •\ta change in https://example.com/pull/1
+        """)
+        func attributes(_ word: String) -> [NSAttributedString.Key: Any] {
+            notes.attributes(at: (notes.string as NSString).range(of: word).location, effectiveRange: nil)
+        }
+        XCTAssertTrue((attributes("master")[.font] as? NSFont)?.isFixedPitch ?? false)
+        XCTAssertEqual((attributes("Install")[.font] as? NSFont)?.pointSize, ReleaseNotes.Tuning.headingSize)
+        XCTAssertNotEqual(attributes("Zeph.zip")[.font] as? NSFont, attributes("Download")[.font] as? NSFont)
+        XCTAssertEqual(attributes("https")[.link] as? URL, URL(string: "https://example.com/pull/1"))
+        XCTAssertEqual((attributes("Click")[.paragraphStyle] as? NSParagraphStyle)?.headIndent, ReleaseNotes.Tuning.listIndent * 2)
+    }
+
+    func testReleaseNotesOpenOnlyWebLinks() {
+        let notes = ReleaseNotes.render("[a](file:///etc/passwd) [b](https://example.com)")
+        XCTAssertNil(notes.attribute(.link, at: 0, effectiveRange: nil))
+        XCTAssertNotNil(notes.attribute(.link, at: 2, effectiveRange: nil))
+        XCTAssertEqual(ReleaseNotes.render(" \n").length, 0)
+    }
+
     func testSignature() {
         let key = Curve25519.Signing.PrivateKey()
         let data = Data("release zip".utf8)
