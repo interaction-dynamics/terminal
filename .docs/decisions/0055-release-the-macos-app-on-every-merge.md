@@ -31,6 +31,7 @@ Chosen options: "every push to `master` that changes `apps/macos`" and "`major.m
 - Since 2026-12-16 the path filter leaves out Markdown in `apps/macos` and `mise.toml`, because website changes touch both without changing the app: v0.1.4 was released for a website FAQ fix that also updated the app's spec and release notes, and `mise.toml` pins the website's Node and Bun.
 - Re-running a workflow run reuses its tag and replaces the files.
 - Bump `major` or `minor` in `DEV_VERSION` to start a new series; the patch keeps counting runs.
+- Since 2026-12-31 the workflow also publishes release candidates from `v*-rc.<n>` tags (ADR 0058).
 
 ### Consequences
 

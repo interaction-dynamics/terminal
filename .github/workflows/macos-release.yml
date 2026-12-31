@@ -5,6 +5,11 @@
 #
 # major.minor comes from DEV_VERSION in apps/macos/scripts/bundle.ts; each run takes the next patch.
 # The release is marked latest, so the website's download link and the in-app updater pick it up.
+#
+# Pushing a tag v<major>.<minor>.<patch>-rc.<n>, on any branch, publishes that commit as a release
+# candidate instead (ADR 0058): a GitHub pre-release with an unsigned zip. It is never latest, so
+# the website and installed copies don't see it. A branch without such a tag publishes nothing.
+#
 # Needs the UPDATE_SIGNING_KEY secret (from apps/macos: bun scripts/release-keys.ts --set-secret).
 
 name: Release macOS App
@@ -12,6 +17,9 @@ name: Release macOS App
 on:
   push:
     branches: [master]
+    # Release candidates; a mistyped one (v0.2.0-rc1) fails in the Version step. GitHub does not
+    # apply the paths below to tags.
+    tags: ['v*-rc*']
     # Only what can change the app. Left out on purpose:
     # - Markdown (specs, READMEs, release notes): a website change often updates it too.
     # - mise.toml: it also pins the website's Node and Bun. After a change to the Zig pin alone,
@@ -26,8 +34,10 @@ permissions:
   contents: write
 
 # Never cancel a run half-way through publishing; queue the next merge behind it.
+# One queue per branch or tag: GitHub keeps a single waiting run per group, so a release candidate
+# in master's queue could drop a waiting release.
 concurrency:
-  group: macos-release
+  group: macos-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,6 +50,33 @@ jobs:
         working-directory: apps/macos
     steps:
       - uses: actions/checkout@v4
+
+      # First, so a wrong tag or branch fails before the long build.
+      - name: Version
+        id: version
+        # A release: DEV_VERSION in scripts/bundle.ts sets major.minor; each run of this workflow takes
+        # the next patch. A release candidate: the version is the tag's.
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/master ]; then
+            candidate=false
+            base=$(sed -n 's/^const DEV_VERSION = "\([0-9]*\.[0-9]*\)\.[0-9]*";.*/\1/p' scripts/bundle.ts)
+            if [ -z "$base" ]; then
+              echo "::error::Could not read DEV_VERSION from scripts/bundle.ts"
+              exit 1
+            fi
+            version="$base.$GITHUB_RUN_NUMBER"
+          elif [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+)$ ]]; then
+            candidate=true
+            version="${BASH_REMATCH[1]}"
+          else
+            echo "::error::Only master and tags like v0.2.0-rc.1 can be published, not $GITHUB_REF"
+            exit 1
+          fi
+          {
+            echo "candidate=$candidate"
+            echo "version=$version"
+            echo "tag=v$version"
+          } >> "$GITHUB_OUTPUT"
 
       # Zig and Bun, pinned in mise.toml.
       - uses: jdx/mise-action@v2
@@ -64,19 +101,6 @@ jobs:
       - name: Tests
         run: swift test
 
-      - name: Version
-        id: version
-        # DEV_VERSION in scripts/bundle.ts sets major.minor; each run of this workflow takes the next patch.
-        run: |
-          base=$(sed -n 's/^const DEV_VERSION = "\([0-9]*\.[0-9]*\)\.[0-9]*";.*/\1/p' scripts/bundle.ts)
-          if [ -z "$base" ]; then
-            echo "::error::Could not read DEV_VERSION from scripts/bundle.ts"
-            exit 1
-          fi
-          version="$base.$GITHUB_RUN_NUMBER"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-
       - name: Build the app
         run: bun scripts/bundle.ts --version "$VERSION"
         env:
@@ -85,7 +109,8 @@ jobs:
       - name: Zip and sign
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          # Candidates are not signed: code that is not merged never gets the update key.
+          UPDATE_SIGNING_KEY: ${{ steps.version.outputs.candidate == 'false' && secrets.UPDATE_SIGNING_KEY || '' }}
         run: bun scripts/release-package.ts "$VERSION"
 
       - name: Publish the release
@@ -93,10 +118,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
+          CANDIDATE: ${{ steps.version.outputs.candidate }}
         run: |
           archive="dist/Zeph-$VERSION.zip"
           checksum=$(shasum -a 256 "$archive" | cut -d' ' -f1)
-          sed -e "s/{version}/$VERSION/g" -e "s/{sha256}/$checksum/g" release-notes.md > "$RUNNER_TEMP/notes.md"
+          if [ "$CANDIDATE" = true ]; then
+            template=release-notes-candidate.md
+            flags=(--prerelease --latest=false)
+          else
+            template=release-notes.md
+            flags=(--latest)
+          fi
+          sed -e "s/{version}/$VERSION/g" -e "s/{sha256}/$checksum/g" -e "s/{commit}/$GITHUB_SHA/g" "$template" > "$RUNNER_TEMP/notes.md"
+          # List the pull requests since the last real release, not since a candidate.
+          previous=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$previous" ]; then flags+=(--notes-start-tag "$previous"); fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             # A re-run of the same workflow run: replace the files.
             gh release upload "$TAG" dist/* --clobber
@@ -106,5 +142,5 @@ jobs:
               --title "Zeph $VERSION" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               --generate-notes \
-              --latest
+              "${flags[@]}"
           fi

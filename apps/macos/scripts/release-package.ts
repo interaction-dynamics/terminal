@@ -7,6 +7,9 @@
 // Output: dist/Zeph-<version>.zip and dist/Zeph-<version>.zip.sig
 // (base64 Ed25519 signature of the zip). The app checks the signature against
 // Resources/update-public-key.txt before installing.
+//
+// A release candidate (0.2.0-rc.1) is only zipped: it can hold code that is not
+// merged and the updater never installs one, so it needs no key.
 
 import { $ } from "bun";
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
@@ -17,12 +20,13 @@ import { join } from "node:path";
 const APP_NAME = "Zeph";
 const root = join(import.meta.dir, "..");
 const version = process.argv[2];
-if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
-  console.error("Usage: bun scripts/release-package.ts <major.minor.patch>");
+if (!version || !/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(version)) {
+  console.error("Usage: bun scripts/release-package.ts <major.minor.patch>[-rc.<n>]");
   process.exit(1);
 }
+const candidate = version.includes("-rc.");
 const pem = process.env.UPDATE_SIGNING_KEY;
-if (!pem) {
+if (!pem && !candidate) {
   console.error("UPDATE_SIGNING_KEY is not set (the private key, PEM). See scripts/release-keys.ts.");
   process.exit(1);
 }
@@ -41,6 +45,10 @@ const zip = join(dist, `${APP_NAME}-${version}.zip`);
 await $`ditto -c -k --sequesterRsrc --keepParent ${app} ${zip}`;
 
 const data = await readFile(zip);
+if (!pem || candidate) {
+  console.log(`Done: ${zip} (release candidate, not signed), ${(data.length / 1e6).toFixed(1)} MB`);
+  process.exit(0);
+}
 const key = createPrivateKey(pem);
 const signature = sign(null, data, key);
 
