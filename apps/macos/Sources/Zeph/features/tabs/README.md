@@ -16,6 +16,7 @@ Lets the user run several shells in one window, each in a tab named after its fo
 - A background tab that finishes a command gets a dot until it is viewed.
 - A tab running Claude Code gets a spark before its title. `ClaudeCodeDetector` reads it from the terminal title, or from the typed command.
 - Each tab has a ⋮ menu (also on right-click), built in `TabActions.swift`: pin, rename (an inline `TabRenameField`), colour, open in a new window, close. The window's controller carries them out (`TerminalContentController+TabMenu.swift`).
+- Dragging a tab reorders it in both views. `TabDrag` holds the maths they share (which slot the tab is over, which tabs it may pass); the window's controller moves the session.
 
 ## Related
 

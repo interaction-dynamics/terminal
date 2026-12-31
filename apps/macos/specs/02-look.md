@@ -50,8 +50,17 @@ About window.
       new normal window. Off for the only tab of a normal window.
     - Pin, name and colour last as long as the tab (not saved across
       launches, like the tabs themselves).
-  - The top tab bar has the same ⋮ and × on hover, the same menu and the
-    same double-click to rename.
+  - **Drag to reorder**: dragging a tab along the list moves it, in the
+    sidebar and in the top tab bar. The tab follows the pointer, the others
+    make room as it passes them, and the ⌘1–⌘9 shortcuts follow the new order.
+    - Pinned tabs move among the pinned ones and the others among
+      themselves; pinning stays in the tab menu.
+    - The Settings tab stays last and does not move.
+    - A tab stays in its window: dragging it out does nothing (Open in New
+      Window does that).
+    - The order lasts as long as the tabs, like their pin, name and colour.
+  - The top tab bar has the same ⋮ and × on hover, the same menu, the same
+    double-click to rename and the same dragging.
 - **Title strip** across the top of the window: traffic lights on the left,
   the active tab's title in the middle (sidebar modes), and a **menu button**
   (`…` in a circle) always visible at the top-right. The strip drags the

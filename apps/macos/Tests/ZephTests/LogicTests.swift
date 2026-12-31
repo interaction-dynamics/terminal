@@ -407,6 +407,55 @@ final class FileDropTests: XCTestCase {
     }
 }
 
+final class TabDragTests: XCTestCase {
+    private let slots = TabSlots(origin: 100, stride: 50)
+
+    func testSmallMovesStayAClick() {
+        var drag = TabDrag(id: "a", pointer: 120, edge: 100)
+        drag.move(to: 120 + TabDrag.threshold - 1)
+        XCTAssertFalse(drag.moving)
+        drag.move(to: 120 + TabDrag.threshold)
+        XCTAssertTrue(drag.moving)
+        // Coming back to the start is still a drag.
+        drag.move(to: 120)
+        XCTAssertTrue(drag.moving)
+    }
+
+    func testTabTakesTheSlotItCoversMost() {
+        // Taken 20 points into the first tab.
+        var drag = TabDrag(id: "a", pointer: 120, edge: 100)
+        drag.move(to: 144)
+        XCTAssertEqual(drag.edge(in: 0...3, slots: slots), 124)
+        XCTAssertEqual(drag.slot(in: 0...3, slots: slots), 0)
+        drag.move(to: 146)
+        XCTAssertEqual(drag.slot(in: 0...3, slots: slots), 1)
+        drag.move(to: 221)
+        XCTAssertEqual(drag.slot(in: 0...3, slots: slots), 2)
+    }
+
+    func testTabStaysInItsRange() {
+        var drag = TabDrag(id: "a", pointer: 120, edge: 100)
+        drag.move(to: 10_000)
+        XCTAssertEqual(drag.slot(in: 0...2, slots: slots), 2)
+        XCTAssertEqual(drag.edge(in: 0...2, slots: slots), slots.edge(2))
+        drag.move(to: -10_000)
+        XCTAssertEqual(drag.slot(in: 1...2, slots: slots), 1)
+        XCTAssertEqual(drag.edge(in: 1...2, slots: slots), slots.edge(1))
+    }
+
+    func testPinnedTabsAndSettingsKeepTheirPlace() {
+        func shell(_ id: String, pinned: Bool = false) -> TabBarView.Item {
+            .init(id: id, label: id, active: false, bell: false, pinned: pinned, hasMenu: true)
+        }
+        let settings = TabBarView.Item(label: "Settings", active: false, bell: false, symbol: "gearshape")
+        let items = [shell("a", pinned: true), shell("b", pinned: true), shell("c"), shell("d"), shell("e"), settings]
+        XCTAssertEqual(TabDrag.range(of: 1, in: items), 0...1)
+        XCTAssertEqual(TabDrag.range(of: 3, in: items), 2...4)
+        XCTAssertNil(TabDrag.range(of: 5, in: items))
+        XCTAssertNil(TabDrag.range(of: 6, in: items))
+    }
+}
+
 final class UpdateTests: XCTestCase {
     func testVersionOrder() {
         XCTAssertTrue(Version.isNewer("0.10.0", than: "0.9.3"))
