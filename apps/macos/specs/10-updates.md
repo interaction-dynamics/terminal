@@ -9,48 +9,36 @@ than Sparkle.
 
 ## Making a release
 
-Every merge into `master` that changes the app publishes a release, the same
-way as the Work Productivity menu bar app (ADR 0055).
+Push a version tag on a commit of `master`. Merging into `master` publishes
+nothing (ADR 0059).
 
 1. Once, from `apps/macos`: `bun scripts/release-keys.ts --set-secret` creates the Ed25519 key
    pair. The public key goes to `Resources/update-public-key.txt`
    (committed); the private key goes to the `UPDATE_SIGNING_KEY` GitHub secret,
    with a copy in `~/.config/terminal-release/` to keep somewhere safe.
-2. Each push to `master` that changes `apps/macos` (Markdown aside) or the
-   workflow, or a run started by hand from the Actions tab, runs
-   `.github/workflows/macos-release.yml`: it builds libghostty (cached), runs
-   the tests, builds the app with version `<major>.<minor>.<run number>`
+2. Tag the commit to release, with a number after the latest release:
+   `git fetch origin && git tag v0.1.12 origin/master && git push origin v0.1.12`.
+   This runs `.github/workflows/macos-release.yml`: it builds libghostty
+   (unless cached), runs the tests, builds the app with the tag's version
    (`bun scripts/bundle.ts --version`), zips and signs it
-   (`bun scripts/release-package.ts`), then creates the GitHub release
-   `v<version>` on the merged commit, marked latest, with
-   `Zeph-<version>.zip` and `Zeph-<version>.zip.sig`.
+   (`bun scripts/release-package.ts`), then creates the GitHub release, marked
+   latest, with `Zeph-<version>.zip` and `Zeph-<version>.zip.sig`.
 3. The notes are `apps/macos/release-notes.md` (install steps, version and the
    zip's SHA-256 filled in), then GitHub's list of merged pull requests.
-4. `major.minor` is `DEV_VERSION` in `scripts/bundle.ts`; bump it to start a
-   new series. The patch counts workflow runs, so it jumps.
+4. The run fails before building when the tag is not `v<major>.<minor>.<patch>`
+   (or a candidate, below), is not on `master`, or is older than the latest
+   release. Delete a wrong tag with `git push --delete origin <tag>` and
+   `git tag -d <tag>`.
 5. Re-running a run reuses its tag and replaces the files.
 
-Asked by Thibault (2026-12-16): "do not release when it updates only the
-website". A merge that leaves the app itself unchanged publishes nothing:
-website files, Markdown in `apps/macos` (specs, READMEs, release notes), and
-`mise.toml`, which also pins the website's Node and Bun. After a change to the
-Zig pin alone, start the workflow by hand.
+Asked by Thibault (2026-12-31): "do not release automatically when on master.
+Do you think it is better to come from a git tag or from the github UI
+release?" A tag: don't create the release in the GitHub UI. It would be public
+and latest before its zip exists, so the website's download link would lead to
+a release with nothing to install until the build ends, or for good if it
+fails.
 
 Builds are for Apple silicon (libghostty is built for the runner's arch).
-
-## Builds from master
-
-Asked by Thibault (2026-12-05): a build that can be downloaded after each
-build on master. Then (2026-12-05): "create an artifact that can be
-installed every time on master the same way it is done for the
-work-productivity repository".
-
-- Every build from `master` is a release (above): download it from the
-  repository's latest release, or from the website's download link. No GitHub
-  account needed, nothing expires.
-- Installed copies update themselves to it (updater on), so the installed app
-  follows `master`.
-- Same first-launch step as any download (see Signing below).
 
 ## Release candidates
 
@@ -62,8 +50,7 @@ be tagged" (ADR 0058).
 
 - **Tag a commit to make one**, on any branch, once it is pushed:
   `git tag v0.1.11-rc.1 && git push origin v0.1.11-rc.1`. A branch without
-  such a tag publishes nothing, and starting the workflow by hand on a branch
-  other than `master` fails.
+  such a tag publishes nothing.
 - **The version is the tag**, `<major>.<minor>.<patch>-rc.<n>`, and shows in the
   app. Take the patch after the latest release, and raise `n` for each new try.
 - The commit must contain this version of the workflow: merge `master` into an

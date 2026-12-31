@@ -19,8 +19,8 @@ import { join } from "node:path";
 // App identity lives here.
 const APP_NAME = "Zeph";
 const BUNDLE_ID = "io.interaction-dynamics.zeph";
-// major.minor of the releases too: the release workflow adds its run number as the patch
-// (.github/workflows/macos-release.yml). Bump it to start a new series.
+// Version of local builds only. A release takes its version from its tag
+// (.github/workflows/macos-release.yml).
 const DEV_VERSION = "0.1.0";
 const MIN_MACOS = "14.0";
 

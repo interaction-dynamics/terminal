@@ -1,5 +1,7 @@
 # Release the macOS app on every merge into master
 
+Superseded by [ADR 0059](0059-release-the-macos-app-from-version-tags.md).
+
 ## Context and Problem Statement
 
 `macOS Build` uploaded each `master` build of `apps/macos` as a 30-day Actions artifact: version 0.1.0, updater off, downloadable only by someone signed in to GitHub with access to the repository.

@@ -45,8 +45,14 @@ Launch with `TERMINAL_DEBUG=1` to print shell events to stderr.
 
 ### Release
 
-Every merge into `master` that changes the app (`apps/macos`, Markdown aside) publishes a GitHub release
-(`v0.1.<run>`); the app offers it to installed copies. One-time setup and details:
+Merging into `master` releases nothing. Push a version tag on a commit of `master` to publish a GitHub
+release, which the app offers to installed copies:
+
+```bash
+git fetch origin && git tag v0.1.12 origin/master && git push origin v0.1.12
+```
+
+One-time setup and details:
 [apps/macos/specs/10-updates.md](apps/macos/specs/10-updates.md).
 
 ## The website

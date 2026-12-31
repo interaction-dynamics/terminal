@@ -1,14 +1,11 @@
-# Every push to master that changes the macOS app (apps/macos) publishes it as a GitHub release
-# (ADR 0055, apps/macos/specs/10-updates.md):
+# Pushing a version tag publishes the macOS app (apps/macos) as a GitHub release. Merging into master
+# publishes nothing (ADR 0059, apps/macos/specs/10-updates.md):
 #
-#   v<major>.<minor>.<run number>, with Zeph-<version>.zip and its Ed25519 signature (.zip.sig)
-#
-# major.minor comes from DEV_VERSION in apps/macos/scripts/bundle.ts; each run takes the next patch.
-# The release is marked latest, so the website's download link and the in-app updater pick it up.
-#
-# Pushing a tag v<major>.<minor>.<patch>-rc.<n>, on any branch, publishes that commit as a release
-# candidate instead (ADR 0058): a GitHub pre-release with an unsigned zip. It is never latest, so
-# the website and installed copies don't see it. A branch without such a tag publishes nothing.
+# - v<major>.<minor>.<patch>, on a commit of master: a release, with Zeph-<version>.zip and its Ed25519
+#   signature (.zip.sig). It is marked latest, so the website's download link and the in-app updater
+#   pick it up.
+# - v<major>.<minor>.<patch>-rc.<n>, on any branch: a release candidate (ADR 0058), a GitHub pre-release
+#   with an unsigned zip. It is never latest, so the website and installed copies don't see it.
 #
 # Needs the UPDATE_SIGNING_KEY secret (from apps/macos: bun scripts/release-keys.ts --set-secret).
 
@@ -16,28 +13,17 @@ name: Release macOS App
 
 on:
   push:
-    branches: [master]
-    # Release candidates; a mistyped one (v0.2.0-rc1) fails in the Version step. GitHub does not
-    # apply the paths below to tags.
-    tags: ['v*-rc*']
-    # Only what can change the app. Left out on purpose:
-    # - Markdown (specs, READMEs, release notes): a website change often updates it too.
-    # - mise.toml: it also pins the website's Node and Bun. After a change to the Zig pin alone,
-    #   start this workflow by hand.
-    paths:
-      - apps/macos/**
-      - '!apps/macos/**/*.md'
-      - .github/workflows/macos-release.yml
-  workflow_dispatch:
+    # Every v tag, so a mistyped one (v0.2, v0.2.0-rc1) fails in the Version step instead of doing nothing.
+    tags: ['v*']
 
 permissions:
   contents: write
 
-# Never cancel a run half-way through publishing; queue the next merge behind it.
-# One queue per branch or tag: GitHub keeps a single waiting run per group, so a release candidate
-# in master's queue could drop a waiting release.
+# Never cancel a run half-way through publishing. Releases share one queue, so the last one tagged ends
+# up latest. Each candidate has its own: GitHub keeps a single waiting run per group, so a candidate in
+# the releases' queue could drop a waiting release.
 concurrency:
-  group: macos-release-${{ github.ref }}
+  group: macos-release-${{ contains(github.ref, '-rc') && github.ref || 'stable' }}
   cancel-in-progress: false
 
 jobs:
@@ -51,25 +37,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # First, so a wrong tag or branch fails before the long build.
+      # First, so a wrong tag fails before the long build. The version is the tag's.
       - name: Version
         id: version
-        # A release: DEV_VERSION in scripts/bundle.ts sets major.minor; each run of this workflow takes
-        # the next patch. A release candidate: the version is the tag's.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_REF" = refs/heads/master ]; then
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
             candidate=false
-            base=$(sed -n 's/^const DEV_VERSION = "\([0-9]*\.[0-9]*\)\.[0-9]*";.*/\1/p' scripts/bundle.ts)
-            if [ -z "$base" ]; then
-              echo "::error::Could not read DEV_VERSION from scripts/bundle.ts"
+            version="${BASH_REMATCH[1]}"
+            # Only merged code gets the update key and reaches installed copies.
+            status=$(gh api "repos/$GITHUB_REPOSITORY/compare/master...$(git rev-parse HEAD)" --jq .status)
+            if [ "$status" != identical ] && [ "$status" != behind ]; then
+              echo "::error::v$version is not on master. Tag a commit of master, or use v$version-rc.1 for a candidate."
               exit 1
             fi
-            version="$base.$GITHUB_RUN_NUMBER"
+            # The release becomes latest, so an older number would take the website back. Equal is a re-run.
+            latest=$(gh release view --json tagName --jq .tagName)
+            if [ "$(printf '%s\n' "$latest" "v$version" | sort -V | tail -n 1)" != "v$version" ]; then
+              echo "::error::v$version is older than the latest release, $latest"
+              exit 1
+            fi
           elif [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+)$ ]]; then
             candidate=true
             version="${BASH_REMATCH[1]}"
           else
-            echo "::error::Only master and tags like v0.2.0-rc.1 can be published, not $GITHUB_REF"
+            echo "::error::Only tags like v0.2.0 or v0.2.0-rc.1 can be published, not $GITHUB_REF"
             exit 1
           fi
           {
