@@ -291,6 +291,54 @@ final class CompletionTests: XCTestCase {
     }
 }
 
+/// Runs the real zsh integration with a fake `ssh` that prints what it receives.
+final class ShellIntegrationTests: XCTestCase {
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("bin"), withIntermediateDirectories: true)
+        let ssh = dir.appendingPathComponent("bin/ssh")
+        try "#!/bin/sh\necho \"$TERM|$#|$*\"\nexit 7\n".write(to: ssh, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: ssh.path)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+    /// Output lines of `command` in an interactive zsh whose .zshrc is `zshrc`.
+    private func zsh(_ command: String, term: String = "xterm-ghostty", zshrc: String = "") throws -> [String] {
+        let rc = "PATH=${ZDOTDIR}/bin:$PATH\n" + zshrc + "\n"
+        try rc.write(to: dir.appendingPathComponent(".zshrc"), atomically: true, encoding: .utf8)
+        let integration = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/shell-integration/zsh")
+        let process = Process(), out = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-i", "-c", command]
+        process.environment = ["HOME": dir.path, "PATH": "/usr/bin:/bin", "TERM": term,
+                               "ZDOTDIR": integration.path, "ZEPH_ZSH_ZDOTDIR": dir.path, "ZEPH_SMART_INPUT": "1"]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = out
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return String(decoding: data, as: UTF8.self).split(separator: "\n").map(String.init)
+    }
+
+    func testSSHSendsAKnownTerminalType() throws {
+        // Arguments and exit code pass through; the shell keeps its own TERM.
+        XCTAssertEqual(try zsh("ssh -p 22 host 'a b'; echo $?; echo $TERM"),
+                       ["xterm-256color|4|-p 22 host a b", "7", "xterm-ghostty"])
+    }
+
+    func testSSHKeepsTheUsersChoices() throws {
+        XCTAssertEqual(try zsh("ssh host", term: "xterm-kitty"), ["xterm-kitty|1|host"])
+        XCTAssertEqual(try zsh("ssh host", zshrc: "alias ssh='ssh -A'"), ["xterm-256color|2|-A host"])
+        XCTAssertEqual(try zsh("ssh host", zshrc: "ssh() { echo mine }"), ["mine"])
+    }
+}
+
 final class ClaudeCodeTests: XCTestCase {
     func testDetectsFromTitle() {
         var d = ClaudeCodeDetector()

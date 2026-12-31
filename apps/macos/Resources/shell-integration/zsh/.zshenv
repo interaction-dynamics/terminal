@@ -12,6 +12,8 @@
 # its own prompt line and input box. The terminal cursor is hidden at the
 # prompt, and the folder header is drawn when a command is accepted, right
 # above it. Nothing changes outside this terminal.
+#
+# `ssh` announces a terminal type remote hosts know (see the function below).
 
 if [[ -n "${ZEPH_ZSH_ZDOTDIR+X}" ]]; then
     builtin export ZDOTDIR="$ZEPH_ZSH_ZDOTDIR"
@@ -165,6 +167,19 @@ fi
             # The program gets the terminal: show the cursor again.
             [[ "$ZEPH_SMART_INPUT" == 1 ]] && builtin printf '\e[?25h'
             builtin printf '\e]133;C\a'
+        }
+
+        # Remote hosts rarely have the terminfo entry of our TERM
+        # (xterm-ghostty): clear, vim, less… fail there with "unknown terminal
+        # type". ssh passes TERM on, so give it one every host knows. Only ssh
+        # sees the change; a TERM the user chose is left alone. Defined before
+        # .zshrc, so an ssh alias still works and an ssh function replaces it.
+        function ssh {
+            if [[ $TERM == xterm-ghostty ]]; then
+                TERM=xterm-256color builtin command ssh "$@"
+            else
+                builtin command ssh "$@"
+            fi
         }
 
         builtin autoload -Uz add-zsh-hook

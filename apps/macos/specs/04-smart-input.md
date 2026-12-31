@@ -30,7 +30,8 @@ nothing flashes. Longer commands then hide the box and name the tab after
 the command.
 
 The last row is the safety net: inside `ssh`, a container, or a shell without
-integration, the app behaves like a plain terminal.
+integration, the app behaves like a plain terminal. The terminal type sent over
+`ssh` is in [architecture](01-architecture.md#shell-integration).
 
 ## Mouse and editing (must work)
 

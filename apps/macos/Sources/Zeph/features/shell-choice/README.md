@@ -12,7 +12,7 @@ Lets the user pick the shell new tabs start with: zsh, bash, fish or any other i
 
 - `Shells` lists the shells in `/etc/shells` plus Homebrew's, finds the login shell, and resolves the `shell` config key (`auto` means the login shell).
 - `ShellPickerView` shows one card per shell; the Settings tab and the onboarding use it. Choosing the login shell removes the `shell` line from the config.
-- Tabs start the chosen shell as a login shell. Only zsh loads our shell integration.
+- Tabs start the chosen shell as a login shell. Only zsh loads our shell integration, which also makes `ssh` send a terminal type remote hosts know.
 
 ## Related
 
