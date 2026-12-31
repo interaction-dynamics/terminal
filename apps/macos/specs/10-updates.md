@@ -95,7 +95,10 @@ be tagged" (ADR 0058).
   **Skip This Version** and a close button on the right. Closing hides it
   until the next check finds the version again. A background check never
   pops an alert; **Check for Updates…** also answers with an alert (same three
-  choices, **Later** leaves the banner up). While installing, the banner says
+  choices, **Later** leaves the banner up). The alert shows the whole release
+  notes with their Markdown rendered (headings, lists, bold, code, clickable
+  links) in a box that scrolls when they are long (Thibault, 2026-12-31: "fix
+  the markdown in the check updates popup"). While installing, the banner says
   it is downloading. Its look lives in `UpdateBanner.Tuning`.
 - **Install:** download the `.sig` and the zip, check the signature, unzip
   with `ditto`, check the bundle id and version, swap the app in place, and

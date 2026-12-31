@@ -7,7 +7,6 @@ enum UpdateTuning {
     /// At launch (if the last check is older than this) and then on this interval.
     static let checkInterval: TimeInterval = 24 * 60 * 60
     static let appName = "Zeph"
-    static let notesLimit = 600
 
     /// GitHub's latest-release endpoint. `ZEPH_UPDATE_URL` points it at a local
     /// server to test the whole update flow without publishing anything.
@@ -216,12 +215,10 @@ final class Updater: NSObject {
     private func offer(_ release: Release) {
         let alert = NSAlert()
         alert.messageText = "\(UpdateTuning.appName) \(release.version) is available"
-        var info = "You have \(currentVersion)."
-        let notes = release.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !notes.isEmpty {
-            info += "\n\n" + (notes.count > UpdateTuning.notesLimit ? String(notes.prefix(UpdateTuning.notesLimit)) + "…" : notes)
-        }
-        alert.informativeText = info
+        alert.informativeText = "You have \(currentVersion)."
+        // An alert's own text is plain: the Markdown notes go in a view below it.
+        let notes = ReleaseNotes.render(release.notes)
+        if notes.length > 0 { alert.accessoryView = ReleaseNotes.view(notes) }
         alert.addButton(withTitle: "Install and Relaunch")
         alert.addButton(withTitle: "Later")
         alert.addButton(withTitle: "Skip This Version")
