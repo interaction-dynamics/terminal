@@ -47,7 +47,8 @@ struct Release: Equatable {
 }
 
 enum Version {
-    /// `0.10.0` > `0.9.3`. Missing parts count as 0; anything after `-` is ignored.
+    /// `0.10.0` > `0.9.3`. Missing parts count as 0. A release is newer than its own
+    /// candidates (`0.2.0` > `0.2.0-rc.1`); otherwise anything after `-` is ignored.
     static func isNewer(_ candidate: String, than current: String) -> Bool {
         func parts(_ v: String) -> [Int] {
             let core = v.split(separator: "-", maxSplits: 1).first.map(String.init) ?? v
@@ -58,7 +59,7 @@ enum Version {
             let x = i < a.count ? a[i] : 0, y = i < b.count ? b[i] : 0
             if x != y { return x > y }
         }
-        return false
+        return current.contains("-") && !candidate.contains("-")
     }
 }
 

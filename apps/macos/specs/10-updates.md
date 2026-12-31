@@ -52,6 +52,34 @@ work-productivity repository".
   follows `master`.
 - Same first-launch step as any download (see Signing below).
 
+## Release candidates
+
+Asked by Thibault (2026-12-31): "update the pipeline to be able to create
+release candidate from branches", then: "it will create a build but it won't
+notify zeph instance that there is a new version available. The version number
+will contain rc. Not all branches will create a release candidate. It needs to
+be tagged" (ADR 0058).
+
+- **Tag a commit to make one**, on any branch, once it is pushed:
+  `git tag v0.1.11-rc.1 && git push origin v0.1.11-rc.1`. A branch without
+  such a tag publishes nothing, and starting the workflow by hand on a branch
+  other than `master` fails.
+- **The version is the tag**, `<major>.<minor>.<patch>-rc.<n>`, and shows in the
+  app. Take the patch after the latest release, and raise `n` for each new try.
+- The commit must contain this version of the workflow: merge `master` into an
+  older branch first, or the tag does nothing.
+- Same build and tests as a release, published as a GitHub **pre-release** with
+  the notes in `apps/macos/release-notes-candidate.md`, then the changes since
+  the last release.
+- **No installed Zeph is told about it**: it is never marked latest, so the
+  updater and the website's download link don't see it. It is not signed with
+  the update key either, so the updater would refuse it, and code that is not
+  merged never gets that key.
+- A Mac running a candidate still checks for updates: it is offered the
+  release with the same number or a later one, never another candidate.
+- Candidates stay on GitHub until deleted:
+  `gh release delete v0.1.11-rc.1 --cleanup-tag`.
+
 ## Signing
 
 - The app is **ad-hoc signed**, not notarised. On the first launch of a
@@ -61,8 +89,9 @@ work-productivity repository".
   Right-click → Open no longer skips the check on macOS 15 and later, so the
   release notes and the website don't suggest it (Thibault, 2026-12-05).
   Updates installed by the app don't need any of this.
-- Every zip is signed with the Ed25519 key. The app installs nothing whose
-  signature doesn't match the public key it ships with.
+- Every release zip is signed with the Ed25519 key (release candidates are
+  not). The app installs nothing whose signature
+  doesn't match the public key it ships with.
 - Developer ID signing and notarisation can be added later in the workflow.
 
 ## The updater (in the app)
