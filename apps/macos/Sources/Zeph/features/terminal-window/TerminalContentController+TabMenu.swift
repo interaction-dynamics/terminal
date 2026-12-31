@@ -32,11 +32,26 @@ extension TerminalContentController {
     /// the end of that group, unpinning to just after it.
     func setPinned(_ pinned: Bool, _ s: Session) {
         guard let i = sessions.firstIndex(where: { $0 === s }) else { return }
+        reorder {
+            sessions.remove(at: i)
+            s.pinned = pinned
+            let pinnedCount = sessions.filter(\.pinned).count
+            sessions.insert(s, at: pinnedCount)
+        }
+    }
+
+    /// A tab was dragged along the list. Pinned tabs stay together at the top,
+    /// so it only trades places with tabs pinned like it.
+    func moveTab(from: Int, to: Int) {
+        guard from != to, sessions.indices.contains(from), sessions.indices.contains(to),
+              sessions[from].pinned == sessions[to].pinned else { return }
+        reorder { sessions.insert(sessions.remove(at: from), at: to) }
+    }
+
+    /// Changes the tabs' order; the active tab stays the same one.
+    private func reorder(_ change: () -> Void) {
         let activeSession = active
-        sessions.remove(at: i)
-        s.pinned = pinned
-        let pinnedCount = sessions.filter(\.pinned).count
-        sessions.insert(s, at: pinnedCount)
+        change()
         if let activeSession, let a = sessions.firstIndex(where: { $0 === activeSession }) { activeIndex = a }
         refresh()
     }

@@ -17,12 +17,20 @@ final class TabSidebarView: NSView {
     var onMenu: ((Int, NSRect) -> Void)?
     /// Double-click on a tab: rename it.
     var onRename: ((Int) -> Void)?
+    /// Tab `from` was dragged to the place of tab `to`.
+    var onMove: ((_ from: Int, _ to: Int) -> Void)?
 
     private var hovered: Int?
     private var hoveredClose = false
     private var hoveredMenu = false
     private var hoveredNew = false
     private var trackingArea: NSTrackingArea?
+    private var drag: TabDrag?
+    /// The tab following the pointer, once a drag has started.
+    private var draggedIndex: Int? {
+        guard let drag, drag.moving else { return nil }
+        return items.firstIndex { $0.id == drag.id }
+    }
 
     override var isFlipped: Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
@@ -37,9 +45,13 @@ final class TabSidebarView: NSView {
         return compactHeader ? NSRect(x: h.minX, y: h.minY, width: h.height, height: h.height) : h
     }
 
+    private var slots: TabSlots { TabSlots(origin: headerRect.maxY + 6, stride: Theme.sidebarCardHeight + 2) }
+
+    /// Tab `i`'s place in the list; under the pointer while it is dragged.
     private func cardRect(_ i: Int) -> NSRect {
-        let top = headerRect.maxY + 6
-        return NSRect(x: Theme.sidebarMargin, y: top + CGFloat(i) * (Theme.sidebarCardHeight + 2),
+        var y = slots.edge(i)
+        if let drag, i == draggedIndex, let range = TabDrag.range(of: i, in: items) { y = drag.edge(in: range, slots: slots) }
+        return NSRect(x: Theme.sidebarMargin, y: y,
                       width: bounds.width - 2 * Theme.sidebarMargin, height: Theme.sidebarCardHeight)
     }
 
@@ -96,10 +108,18 @@ final class TabSidebarView: NSView {
             drawShortcut("⌘T", right: nr.maxX - 10, midY: nr.midY, color: theme.dim)
         }
 
-        for (i, item) in items.enumerated() {
+        // The dragged tab goes last, over the others.
+        let dragged = draggedIndex
+        for i in items.indices.filter({ $0 != dragged }) + (dragged.map { [$0] } ?? []) {
+            let item = items[i]
             let r = cardRect(i)
             guard r.intersects(dirtyRect) else { continue }
             let path = NSBezierPath(roundedRect: r, xRadius: Theme.tabCorner, yRadius: Theme.tabCorner)
+            if i == dragged {
+                // Tab colours are translucent: hide the card underneath.
+                theme.background.setFill()
+                path.fill()
+            }
             if item.active {
                 theme.tabActive.setFill()
                 path.fill()
@@ -210,8 +230,9 @@ final class TabSidebarView: NSView {
 
     private func index(at p: NSPoint) -> Int? { items.indices.first { cardRect($0).contains(p) } }
 
-    override func mouseMoved(with event: NSEvent) {
-        let p = convert(event.locationInWindow, from: nil)
+    override func mouseMoved(with event: NSEvent) { updateHover(at: convert(event.locationInWindow, from: nil)) }
+
+    private func updateHover(at p: NSPoint) {
         let h = index(at: p)
         let hc = h.map { closeRect($0).contains(p) } ?? false
         let hm = h.flatMap { menuRect($0)?.contains(p) } ?? false
@@ -228,12 +249,33 @@ final class TabSidebarView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        drag = nil
         let p = convert(event.locationInWindow, from: nil)
         if newRect.contains(p) { onNew?(); return }
         guard let i = index(at: p) else { return }
         if hovered == i, closeRect(i).contains(p) { onClose?(i); return }
         if hovered == i, let mr = menuRect(i), mr.contains(p) { onMenu?(i, mr); return }
-        if event.clickCount == 2, items[i].hasMenu { onRename?(i) } else { onSelect?(i) }
+        if event.clickCount == 2, items[i].hasMenu { onRename?(i); return }
+        onSelect?(i)
+        // Until the pointer moves away this is a plain click.
+        if TabDrag.range(of: i, in: items) != nil { drag = TabDrag(id: items[i].id, pointer: p.y, edge: cardRect(i).minY) }
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard drag != nil else { return }
+        drag?.move(to: convert(event.locationInWindow, from: nil).y)
+        guard let drag, let i = draggedIndex, let range = TabDrag.range(of: i, in: items) else { return }
+        hovered = nil; hoveredClose = false; hoveredMenu = false
+        needsDisplay = true
+        let slot = drag.slot(in: range, slots: slots)
+        if slot != i { onMove?(i, slot) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard drag != nil else { return }
+        drag = nil
+        needsDisplay = true
+        updateHover(at: convert(event.locationInWindow, from: nil))
     }
 
     override func rightMouseDown(with event: NSEvent) {

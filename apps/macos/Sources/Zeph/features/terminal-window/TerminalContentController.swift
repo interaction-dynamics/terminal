@@ -70,6 +70,8 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
         sidebar.onRename = { [weak self] i in self?.beginRename(i) }
         tabBar.onMenu = { [weak self] i, r in self?.showTabMenu(i, anchor: r, in: self?.tabBar) }
         tabBar.onRename = { [weak self] i in self?.beginRename(i) }
+        sidebar.onMove = { [weak self] from, to in self?.moveTab(from: from, to: to) }
+        tabBar.onMove = { [weak self] from, to in self?.moveTab(from: from, to: to) }
         menuButton.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Menu")
         menuButton.isBordered = false
         menuButton.imageScaling = .scaleProportionallyDown
@@ -192,7 +194,7 @@ final class TerminalContentController: NSObject, SmartTextViewDelegate {
     /// Updates tab labels, the prompt line and which part has the keyboard.
     func refresh() {
         var items = sessions.enumerated().map { i, s in
-            TabBarView.Item(label: s.label, detail: s.displayDirectory, active: !settingsActive && i == activeIndex, bell: bells.contains(s.id),
+            TabBarView.Item(id: s.id, label: s.label, detail: s.displayDirectory, active: !settingsActive && i == activeIndex, bell: bells.contains(s.id),
                            color: s.color?.color, pinned: s.pinned, claudeCode: s.runsClaudeCode, hasMenu: true)
         }
         if settingsOpen {
