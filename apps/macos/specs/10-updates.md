@@ -10,7 +10,8 @@ than Sparkle.
 ## Making a release
 
 Push a version tag on a commit of `master`. Merging into `master` publishes
-nothing (ADR 0059).
+nothing (ADR 0059): pull requests and merges that change the app only build and
+test it (`.github/workflows/macos-build.yml`, ADR 0060).
 
 1. Once, from `apps/macos`: `bun scripts/release-keys.ts --set-secret` creates the Ed25519 key
    pair. The public key goes to `Resources/update-public-key.txt`
