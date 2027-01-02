@@ -74,6 +74,12 @@ not inside it.
   zsh draws it once, instead of leaving the reflowed old copy beside the
   new one. Every new tab resizes once: libghostty starts the shell at a
   placeholder size, before the view has its real one.
+- **`ssh`**: programs run with `TERM=xterm-ghostty`, which remote hosts
+  usually don't know, so `clear`, `vim` or `less` fail there. The zsh
+  integration wraps `ssh` in a function that sends `TERM=xterm-256color`
+  instead; local programs keep `xterm-ghostty`. Nothing is installed on the
+  remote host. Not covered: other shells, and programs or scripts that start
+  `ssh` themselves.
 - **zsh first** (the macOS default), then fish and bash.
 
 ## Threads
