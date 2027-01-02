@@ -1,0 +1,73 @@
+# Builds and tests the macOS app (apps/macos) on pull requests and on master. It publishes nothing and
+# keeps no artifact: releases and candidates come from version tags (macos-release.yml, ADR 0060).
+#
+# The run on master also saves the libghostty cache that macos-release.yml restores: a tag's run can read
+# a cache saved on master, but not one saved by another tag. Keep the cache step the same in both files.
+
+name: macOS Build
+
+on:
+  pull_request:
+    branches: [master]
+    # Only what can change the app. Left out on purpose:
+    # - Markdown (specs, READMEs, release notes): a website change often updates it too.
+    # - mise.toml: it also pins the website's Node and Bun. After a change to the Zig pin alone,
+    #   start this workflow by hand.
+    paths:
+      - apps/macos/**
+      - '!apps/macos/**/*.md'
+      - .github/workflows/macos-build.yml
+  push:
+    branches: [master]
+    paths:
+      - apps/macos/**
+      - '!apps/macos/**/*.md'
+      - .github/workflows/macos-build.yml
+  workflow_dispatch:
+
+# Only reads the repository: a pull request's code runs here.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its previous run. Runs on master finish, so the cache gets saved.
+concurrency:
+  group: macos-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: macOS Build
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/macos
+    steps:
+      - uses: actions/checkout@v4
+
+      # Zig and Bun, pinned in mise.toml.
+      - uses: jdx/mise-action@v2
+
+      - name: Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Cache libghostty
+        id: libghostty
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/macos/Vendor/ghostty/GhosttyKit.xcframework
+            apps/macos/Vendor/ghostty/share
+            apps/macos/Vendor/ghostty/LICENSE
+          key: libghostty-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/macos/scripts/build-libghostty.ts', 'mise.toml') }}
+
+      - name: Build libghostty
+        if: steps.libghostty.outputs.cache-hit != 'true'
+        run: bun scripts/build-libghostty.ts
+
+      - name: Tests
+        run: swift test
+
+      # A local build: DEV_VERSION, ad-hoc signed, updater off.
+      - name: Build the app
+        run: bun scripts/bundle.ts

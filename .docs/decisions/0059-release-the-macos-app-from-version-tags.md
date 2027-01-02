@@ -33,5 +33,5 @@ ADR 0058 stands, except that starting the workflow by hand is gone: a tag is the
 - Good, because a release can carry the number of the candidate that was tested.
 - Good, because the path filter is gone: a website-only merge cannot release the app by mistake.
 - Bad, because releasing is a manual step that can be forgotten, so installed copies can fall behind `master`.
-- Bad, because a build or test failure of the app only shows when a tag is pushed: this workflow is the only one that builds it.
-- Bad, because a tag's run cannot read a cache saved by another tag's run, and `master` no longer saves one: once its current cache expires, every release and candidate builds libghostty again, a few minutes more.
+- Bad, because a build or test failure of the app only shows when a tag is pushed: this workflow is the only one that builds it (fixed by ADR 0060).
+- Bad, because a tag's run cannot read a cache saved by another tag's run, and `master` no longer saves one: once its current cache expires, every release and candidate builds libghostty again, a few minutes more (fixed by ADR 0060).
